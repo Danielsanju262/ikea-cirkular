@@ -1,0 +1,435 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarClock, PartyPopper, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import {
+  ConditionBadge,
+  EmptyState,
+  LoadingBlock,
+  PageShell,
+  Photo,
+} from "@/components/cirkular/shared";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { OWNERSHIP_INSTALMENTS, TIER_LABELS } from "@/data/pricing-config";
+import { pageHead } from "@/lib/head";
+import { formatEuro } from "@/lib/pricing";
+import { addMonths, paidTowardsOwnership, rentalStatus } from "@/lib/rental";
+import { useCirkular } from "@/store/cirkular-store";
+
+export const Route = createFileRoute("/my-cirkular")({
+  head: () =>
+    pageHead(
+      "My Cirkulär",
+      "Follow your IKEA Cirkulär rental: monthly rent, minimum commitment, instalments paid and progress towards owning your furniture.",
+    ),
+  component: MyCirkularPage,
+});
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="bg-secondary p-4">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-xl font-bold">{value}</dd>
+      {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
+    </div>
+  );
+}
+
+function MyCirkularPage() {
+  const store = useCirkular();
+  const { rental } = store;
+  const [showBuyBack, setShowBuyBack] = useState(false);
+
+  if (!store.hydrated) {
+    return (
+      <PageShell>
+        <LoadingBlock />
+      </PageShell>
+    );
+  }
+  if (!rental) {
+    return (
+      <PageShell>
+        <EmptyState
+          title="My Cirkulär"
+          text="You don't have an active rental yet. Build a package and check out to follow it here."
+        />
+      </PageShell>
+    );
+  }
+
+  const s = rentalStatus(rental);
+  const returned = rental.status === "returned";
+  const today = addMonths(rental.startDate, s.instalmentsCompleted - 1);
+  const commitmentEnd = addMonths(rental.startDate, rental.commitment);
+  const ownershipDate = addMonths(rental.startDate, OWNERSHIP_INSTALMENTS);
+  const monthsToCommitment = Math.max(0, rental.commitment - s.instalmentsCompleted);
+
+  const advance = () => {
+    const next = s.instalmentsCompleted + 1;
+    store.advanceMonth();
+    if (next === OWNERSHIP_INSTALMENTS) {
+      toast.success("Congratulations! Your furniture is now yours.");
+    } else if (next === rental.commitment) {
+      toast.success(
+        `Minimum commitment complete. Your rent is now ${formatEuro(s.loyaltyMonthly)}/month.`,
+      );
+    } else {
+      toast(`Month ${next} paid`, {
+        description: `${formatEuro(next <= rental.commitment ? s.initialMonthly : s.loyaltyMonthly)} rental payment`,
+      });
+    }
+  };
+
+  const payments = Array.from({ length: s.instalmentsCompleted }, (_, i) => {
+    const n = i + 1;
+    const initial = n <= rental.commitment;
+    return {
+      n,
+      date: addMonths(rental.startDate, i),
+      amount: initial ? s.initialMonthly : s.loyaltyMonthly,
+      kind: initial ? "Initial rent" : "Reduced rent",
+    };
+  }).reverse();
+
+  return (
+    <PageShell>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-bold">My Cirkulär</h1>
+          <p className="mt-2 text-muted-foreground">
+            Hej {rental.customerName.split(" ")[0]}! Order {rental.orderNumber} · delivered to{" "}
+            {rental.deliveryAddress}
+          </p>
+        </div>
+        <span
+          data-testid="rental-status"
+          className="rounded-full bg-foreground px-4 py-1.5 text-sm font-bold text-background"
+        >
+          {returned ? "Returned" : s.owned ? "Owned" : "Active rental"}
+        </span>
+      </div>
+
+      <div className="mt-6 space-y-4" aria-live="polite">
+        {returned && (
+          <div className="border-l-4 border-primary bg-info-soft p-5">
+            <h2 className="text-lg font-bold">Your furniture has been returned</h2>
+            <p className="mt-1 text-sm">
+              Thank you for renting with Cirkulär. Your {formatEuro(rental.deposit)} security
+              deposit is refunded, and the furniture will be refurbished for its next home.
+            </p>
+          </div>
+        )}
+        {!returned && s.owned && (
+          <div className="border-l-4 border-success bg-success-soft p-5" data-testid="owned-banner">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <PartyPopper className="size-5" />
+              Congratulations, the furniture is yours!
+            </h2>
+            <p className="mt-1 text-sm">
+              You've completed all {OWNERSHIP_INSTALMENTS} monthly furniture payments. Rental
+              payments have stopped and your {formatEuro(rental.deposit)} security deposit is
+              refunded.
+            </p>
+            <Button variant="outline" className="mt-4" onClick={() => setShowBuyBack((v) => !v)}>
+              Explore IKEA's future buy-back service
+            </Button>
+            {showBuyBack && (
+              <p className="mt-3 max-w-2xl bg-background p-4 text-sm">
+                <strong>Coming soon: Cirkulär buy-back.</strong> When you no longer need a piece,
+                IKEA will assess it, buy it back and give it another life with a new renter. In
+                this concept the service is planned for a later phase.
+              </p>
+            )}
+          </div>
+        )}
+        {!returned && !s.owned && s.commitmentComplete && (
+          <div className="border-l-4 border-success bg-success-soft p-5" data-testid="loyalty-banner">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <Sparkles className="size-5" />
+              Thank you for completing your {rental.commitment}-month minimum commitment!
+            </h2>
+            <p className="mt-1 text-sm">
+              Delivery costs are now fully paid, so your rent has dropped from{" "}
+              {formatEuro(s.initialMonthly)} to{" "}
+              <strong>{formatEuro(s.loyaltyMonthly)} a month</strong>. There is no new commitment:
+              return your furniture whenever you like, or keep going and own it in{" "}
+              <strong>{s.instalmentsRemaining} more instalments</strong> (around{" "}
+              {dateFormat.format(ownershipDate)}).
+            </p>
+          </div>
+        )}
+        {!returned && !s.commitmentComplete && (
+          <div className="border-l-4 border-primary bg-info-soft p-5">
+            <h2 className="text-lg font-bold">Your rental is active</h2>
+            <p className="mt-1 text-sm">
+              {monthsToCommitment} more monthly payment{monthsToCommitment === 1 ? "" : "s"} until
+              your minimum commitment is complete. Then your rent drops to{" "}
+              {formatEuro(s.loyaltyMonthly)} a month and you can return your furniture.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Stat
+          label="Active rental package"
+          value={rental.packageName}
+          hint={`${TIER_LABELS[rental.tier]} · ${rental.items.length} items`}
+        />
+        <Stat
+          label="Current monthly rental"
+          value={`${formatEuro(s.currentMonthly)}`}
+          hint={
+            s.owned || returned
+              ? "No more rental payments"
+              : s.commitmentComplete
+                ? "Reduced rent, no fixed commitment"
+                : "During your minimum commitment"
+          }
+        />
+        <Stat
+          label="Future reduced monthly rental"
+          value={formatEuro(s.loyaltyMonthly)}
+          hint={s.commitmentComplete ? "Applied since your commitment ended" : "After your commitment"}
+        />
+        <Stat
+          label="Instalments completed"
+          value={`${s.instalmentsCompleted} of ${OWNERSHIP_INSTALMENTS}`}
+          hint={`${s.instalmentsRemaining} remaining until ownership`}
+        />
+        <Stat label="Rental start date" value={dateFormat.format(new Date(rental.startDate))} />
+        <Stat
+          label="Minimum commitment completion"
+          value={dateFormat.format(commitmentEnd)}
+          hint={`${rental.commitment}-month commitment`}
+        />
+        <Stat label="Ownership date if you continue" value={dateFormat.format(ownershipDate)} />
+        <Stat label="Rent paid so far" value={formatEuro(s.totalPaid)} hint="Deposit not included" />
+      </dl>
+
+      <section className="mt-8 grid gap-6 border-2 border-primary p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wide text-primary">Demo feature</p>
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <CalendarClock className="size-5" />
+            Simulate passage of time
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Move the rental forward one month at a time and watch the rent, commitment and
+            ownership progress change. Simulated date:{" "}
+            <strong className="text-foreground" data-testid="sim-date">
+              {dateFormat.format(today)}
+            </strong>{" "}
+            (month {s.instalmentsCompleted}).
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button size="lg" onClick={advance} disabled={s.owned || returned}>
+            Advance one month
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="lg" variant="outline" disabled={!s.canReturn}>
+                Return furniture
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Return your furniture?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Your rental ends, rent stops and your {formatEuro(rental.deposit)} deposit is
+                  refunded. You've paid {s.instalmentsCompleted} of {OWNERSHIP_INSTALMENTS}{" "}
+                  instalments, so you would not become the owner.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep renting</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => {
+                    store.returnFurniture();
+                    toast.success("Return booked. Your deposit is refunded.");
+                  }}
+                >
+                  Confirm return
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+        {!s.canReturn && !s.owned && !returned && (
+          <p className="text-xs text-muted-foreground lg:col-span-2">
+            Returns open once your {rental.commitment}-month minimum commitment is complete.
+          </p>
+        )}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-2xl font-bold">Your furniture</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Only the furniture value part of each payment counts towards ownership.
+        </p>
+        <ul className="mt-4 divide-y border-y">
+          {rental.items.map((item, i) => {
+            const paid = paidTowardsOwnership(item, s.instalmentsCompleted);
+            const itemRent = s.owned || returned ? 0 : s.commitmentComplete ? item.loyaltyRent : item.initialRent;
+            return (
+              <li
+                key={`${item.productId}-${i}`}
+                className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[7rem_minmax(0,1fr)]"
+              >
+                <Photo image={item.image} alt={item.name} className="aspect-square w-full bg-secondary" />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-bold">{item.name}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {item.productId} · second-hand value {formatEuro(item.secondHandValue)}
+                      </p>
+                    </div>
+                    {s.owned && !returned ? (
+                      <span className="rounded-sm bg-success px-2 py-0.5 text-xs font-bold text-background">
+                        Owned
+                      </span>
+                    ) : (
+                      <ConditionBadge condition={item.condition} />
+                    )}
+                  </div>
+                  <div className="mt-3">
+                    <div className="flex flex-wrap justify-between gap-2 text-sm">
+                      <span className="font-bold">
+                        {s.instalmentsCompleted} of {OWNERSHIP_INSTALMENTS} instalments ·{" "}
+                        {formatEuro(paid)} of {formatEuro(item.secondHandValue)} paid off
+                      </span>
+                      <span className="text-muted-foreground">
+                        {itemRent > 0 ? `${formatEuro(itemRent)}/month now` : "No rent due"}
+                      </span>
+                    </div>
+                    <Progress
+                      value={(s.instalmentsCompleted / OWNERSHIP_INSTALMENTS) * 100}
+                      aria-label={`Ownership progress for ${item.name}`}
+                      className="mt-2 h-2.5 bg-secondary"
+                    />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {rental.addOns && rental.addOns.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-2xl font-bold">One-time add-ons purchased</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Bought at checkout with your 5% Cirkulär discount. These are yours from day one.
+          </p>
+          <ul className="mt-4 divide-y border-y">
+            {rental.addOns.map((addOn) => (
+              <li
+                key={addOn.id}
+                className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-4 py-4"
+              >
+                <Photo
+                  image={addOn.image}
+                  alt={addOn.name}
+                  className="aspect-square w-full bg-secondary"
+                />
+                <div className="min-w-0">
+                  <h3 className="font-bold">{addOn.name}</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {addOn.quantity} × {formatEuro(addOn.unitPrice)}
+                  </p>
+                </div>
+                <p className="font-bold tabular-nums">{formatEuro(addOn.lineTotal)}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-right text-sm font-bold tabular-nums">
+            Total add-ons paid: {formatEuro(rental.addOnsTotal ?? 0)}
+          </p>
+        </section>
+      )}
+
+      <section className="mt-10">
+        <h2 className="text-2xl font-bold">Payment history</h2>
+        <div className="mt-4 max-h-80 overflow-auto border">
+          <table className="w-full min-w-96 text-left text-sm">
+            <thead className="sticky top-0 bg-secondary">
+              <tr>
+                <th className="p-3">Month</th>
+                <th className="p-3">Date</th>
+                <th className="p-3">Type</th>
+                <th className="p-3 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {payments.map((p) => (
+                <tr key={p.n}>
+                  <td className="p-3 font-bold">{p.n}</td>
+                  <td className="p-3">{dateFormat.format(p.date)}</td>
+                  <td className="p-3">{p.kind}</td>
+                  <td className="p-3 text-right tabular-nums">{formatEuro(p.amount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Plus a {formatEuro(rental.deposit)} refundable security deposit paid at checkout.
+        </p>
+      </section>
+
+      <div className="mt-10 flex flex-wrap gap-3 border-t pt-6">
+        {(returned || s.owned) && (
+          <Button
+            asChild
+            variant="dark"
+            size="lg"
+            onClick={() => {
+              if (returned) store.clearRental();
+            }}
+          >
+            <Link to="/packages">Build another package</Link>
+          </Button>
+        )}
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="ghost">Reset this demo rental</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Reset the demo rental?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This clears the simulated order and its progress so you can start again.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={() => store.clearRental()}>Reset</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    </PageShell>
+  );
+}

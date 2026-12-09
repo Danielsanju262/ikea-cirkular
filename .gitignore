@@ -1,0 +1,11 @@
+node_modules/
+.output/
+.wrangler/
+.nitro/
+.tanstack/
+dist/
+*.log
+.DS_Store
+.env
+.env.*
+src/routeTree.gen.ts
