@@ -104,6 +104,7 @@ function MyCirkularPage() {
   const [showBuyBack, setShowBuyBack] = useState(false);
   const [timelapseRunning, setTimelapseRunning] = useState(false);
   const [stageTimes, setStageTimes] = useState<Partial<Record<number, string>>>({});
+  const [secondsLeft, setSecondsLeft] = useState(300);
 
   const stage = rental?.deliveryStage ?? 3;
 
@@ -111,17 +112,28 @@ function MyCirkularPage() {
   useEffect(() => {
     if (rental && rental.deliveryStage === 0) {
       setStageTimes({ 0: timeFmt.format(new Date()) });
+      setSecondsLeft(300);
       setTimelapseRunning(true);
     }
   }, [rental?.orderNumber, rental?.deliveryStage]);
+
+  // 1-second countdown timer while delivery is in progress
+  useEffect(() => {
+    if (!timelapseRunning || stage >= 3) return;
+    const interval = window.setInterval(() => {
+      setSecondsLeft((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [timelapseRunning, stage]);
 
   useEffect(() => {
     if (!timelapseRunning || !rental) return;
     if (stage >= 3) {
       setTimelapseRunning(false);
+      setSecondsLeft(0);
       return;
     }
-    const delay = stage === 0 ? 45_000 : stage === 1 ? 65_000 : 70_000;
+    const delay = stage === 0 ? 75_000 : stage === 1 ? 110_000 : 115_000;
     const timer = window.setTimeout(() => {
       const next = (stage + 1) as 0 | 1 | 2 | 3;
       setStageTimes((prev) => ({ ...prev, [next]: timeFmt.format(new Date()) }));
@@ -231,6 +243,15 @@ function MyCirkularPage() {
                 {DELIVERY_STAGES[stage]?.liveNote}
               </p>
             </div>
+            {stage < 3 && (
+              <div className="border bg-secondary px-4 py-2 text-right">
+                <p className="text-xs text-muted-foreground">Estimated delivery in 5 mins</p>
+                <p className="text-lg font-bold tabular-nums">
+                  {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
+                  {String(secondsLeft % 60).padStart(2, "0")}
+                </p>
+              </div>
+            )}
           </div>
 
           <Progress
