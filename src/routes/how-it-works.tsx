@@ -17,7 +17,7 @@ export const Route = createFileRoute("/how-it-works")({
 
 const STEPS = [
   ["Choose a package and size", "Pick one of eight room packages in Basic, Comfort or Complete. The size sets how many pieces of each kind you can rent."],
-  ["Choose your minimum commitment", "3, 6, 9 or 12 months. A longer commitment spreads delivery costs over more months, so your rent is lower."],
+  ["Choose your minimum commitment", "3, 6, 9 or 12 months. Choose the minimum period that fits your stay."],
   ["Pick your furniture", "Choose real second-hand pieces for every slot. Each shows its condition, value and monthly rent."],
   ["We deliver it assembled", "Your furniture arrives quality-checked and pre-assembled. You pay the first month and a refundable deposit."],
   ["Stay, return or own", "After your commitment your rent drops. Return the furniture whenever you like, or keep paying until it is yours."],

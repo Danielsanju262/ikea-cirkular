@@ -202,18 +202,14 @@ function PackagePage() {
             );
           })}
         </div>
-        <div className="mt-6 grid gap-4 text-sm md:grid-cols-3">
-          <p className="bg-secondary p-4">
-            <strong>Longer commitments lower your monthly rent.</strong> Delivery and handling
-            costs are spread across more months.
-          </p>
+        <div className="mt-6 grid gap-4 text-sm md:grid-cols-2">
           <p className="bg-secondary p-4">
             <strong>This is only a minimum period.</strong> You are not signing a mandatory
             24-month contract.
           </p>
           <p className="bg-secondary p-4">
-            <strong>Afterwards, you choose.</strong> Return your furniture, or keep renting at a
-            reduced monthly price with no new fixed commitment.
+            <strong>Afterwards, you choose.</strong> Return your furniture, or keep renting with
+            no new fixed commitment.
           </p>
         </div>
       </section>
