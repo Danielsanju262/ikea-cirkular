@@ -5,7 +5,6 @@ import {
   ClipboardCheck,
   Home,
   PartyPopper,
-  Play,
   Sparkles,
   Truck,
   Wrench,
@@ -231,22 +230,6 @@ function MyCirkularPage() {
               <p className="mt-1 text-sm text-muted-foreground">
                 {DELIVERY_STAGES[stage]?.liveNote}
               </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {stage === 3 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStageTimes({ 0: timeFmt.format(new Date()) });
-                    store.setDeliveryStage(0);
-                    setTimelapseRunning(true);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                >
-                  <Play className="size-3" />
-                  Replay delivery timeline
-                </button>
-              )}
             </div>
           </div>
 
