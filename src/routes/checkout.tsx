@@ -598,7 +598,7 @@ function CheckoutPage() {
             {errors.agreement && (
               <p className="mt-2 text-sm text-destructive">{errors.agreement}</p>
             )}
-            <div className="mt-5 lg:hidden">
+            <div className="mt-5">
               <Button type="submit" variant="dark" size="lg" className="w-full" disabled={submitting}>
                 {submitting ? (
                   <>

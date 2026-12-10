@@ -83,7 +83,7 @@ function PackagePage() {
   };
 
   return (
-    <PageShell className="pb-28 lg:pb-8">
+    <PageShell className="pb-28">
       <StepBar current={1} />
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
         <Photo
@@ -233,7 +233,7 @@ function PackagePage() {
           {pkg.name} · {TIER_LABELS[tier]} · {itemLimit} items · {commitment}-month minimum
         </p>
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3 shadow-lg lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3 shadow-lg">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
           <p className="min-w-0 text-sm">
             <span className="block font-bold">
