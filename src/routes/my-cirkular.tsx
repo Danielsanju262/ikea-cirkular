@@ -104,7 +104,7 @@ function MyCirkularPage() {
   const [showBuyBack, setShowBuyBack] = useState(false);
   const [timelapseRunning, setTimelapseRunning] = useState(false);
   const [stageTimes, setStageTimes] = useState<Partial<Record<number, string>>>({});
-  const [secondsLeft, setSecondsLeft] = useState(300);
+  const [secondsLeft, setSecondsLeft] = useState(270);
 
   const stage = rental?.deliveryStage ?? 3;
 
@@ -112,7 +112,7 @@ function MyCirkularPage() {
   useEffect(() => {
     if (rental && rental.deliveryStage === 0) {
       setStageTimes({ 0: timeFmt.format(new Date()) });
-      setSecondsLeft(300);
+      setSecondsLeft(270);
       setTimelapseRunning(true);
     }
   }, [rental?.orderNumber, rental?.deliveryStage]);
@@ -133,7 +133,7 @@ function MyCirkularPage() {
       setSecondsLeft(0);
       return;
     }
-    const delay = stage === 0 ? 75_000 : stage === 1 ? 110_000 : 115_000;
+    const delay = stage === 0 ? 70_000 : stage === 1 ? 100_000 : 100_000;
     const timer = window.setTimeout(() => {
       const next = (stage + 1) as 0 | 1 | 2 | 3;
       setStageTimes((prev) => ({ ...prev, [next]: timeFmt.format(new Date()) }));
@@ -245,7 +245,7 @@ function MyCirkularPage() {
             </div>
             {stage < 3 && (
               <div className="border bg-secondary px-4 py-2 text-right">
-                <p className="text-xs text-muted-foreground">Estimated delivery in 5 mins</p>
+                <p className="text-xs text-muted-foreground">Estimated delivery in ~4.5 mins</p>
                 <p className="text-lg font-bold tabular-nums">
                   {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
                   {String(secondsLeft % 60).padStart(2, "0")}
