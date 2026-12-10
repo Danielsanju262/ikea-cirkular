@@ -309,18 +309,18 @@ function MyCirkularPage() {
                 <li
                   key={step.title}
                   className={cn(
-                    "border p-4 transition-all duration-500",
-                    current && "border-primary bg-info-soft shadow-xs",
-                    done && !current && "border-success/50 bg-success-soft/50",
-                    !done && !current && "border-border opacity-50",
+                    "border p-4 transition-colors duration-300",
+                    current && "border-2 border-primary bg-background",
+                    done && !current && "border-border bg-secondary/40",
+                    !done && !current && "border-border bg-background opacity-55",
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <span
                       className={cn(
                         "flex size-8 items-center justify-center rounded-full text-xs font-bold",
-                        current && "animate-pulse bg-primary text-primary-foreground",
-                        done && !current && "bg-success text-background",
+                        current && "bg-primary text-primary-foreground",
+                        done && !current && "bg-foreground text-background",
                         !done && !current && "bg-secondary text-muted-foreground",
                       )}
                     >
