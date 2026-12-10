@@ -284,7 +284,7 @@ function CheckoutPage() {
       <StepBar current={5} />
       <h1 className="text-3xl font-bold">Checkout</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        This is a simulation. Use fictional details: nothing is sent or charged.
+        Please check your delivery details and rental agreement before confirming.
       </p>
 
       <form onSubmit={submit} noValidate className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
