@@ -9,11 +9,9 @@ import {
   COMMITMENT_OPTIONS,
   TIER_LABELS,
   TIER_ORDER,
-  TIER_PRICING,
   type CommitmentMonths,
   type TierId,
 } from "@/data/pricing-config";
-import { formatEuro } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { useCirkular } from "@/store/cirkular-store";
 
@@ -186,7 +184,6 @@ function PackagePage() {
         >
           {COMMITMENT_OPTIONS.map((option) => {
             const selected = option.months === commitment;
-            const perItem = TIER_PRICING[tier].deliveryCost / itemLimit / option.months;
             return (
               <button
                 key={option.months}
@@ -201,9 +198,6 @@ function PackagePage() {
               >
                 <span className="block text-2xl font-bold">{option.months} months</span>
                 <span className="block text-sm">{option.label}</span>
-                <span className="mt-3 block text-xs text-muted-foreground">
-                  Delivery adds {formatEuro(perItem)} per item per month
-                </span>
               </button>
             );
           })}
