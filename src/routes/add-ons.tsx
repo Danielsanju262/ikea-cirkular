@@ -74,9 +74,28 @@ function AddOnsPage() {
         They are one-time purchases: they don't count towards your {view.itemLimit}-item package
         and don't change your monthly rent.
       </p>
-      <p className="mt-4 text-sm text-muted-foreground">
-        Monthly rent stays at {formatEuro(view.totals.initialMonthly)}.
-      </p>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-y py-4">
+        <div>
+          <p className="text-sm font-bold">
+            Optional step · Monthly rent stays at {formatEuro(view.totals.initialMonthly)}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Add-ons total:{" "}
+            <strong data-testid="addons-total" className="text-foreground">
+              {formatEuro(view.totals.addOnsTotal)}
+            </strong>{" "}
+            (paid once at checkout)
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="outline" size="lg">
+            <Link to="/build">← Back to furniture</Link>
+          </Button>
+          <Button asChild variant="dark" size="lg">
+            <Link to="/cart">Continue to cart</Link>
+          </Button>
+        </div>
+      </div>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {sorted.map((addOn) => {
@@ -136,22 +155,6 @@ function AddOnsPage() {
             </article>
           );
         })}
-      </div>
-
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-6">
-        <p className="text-sm">
-          Add-ons total:{" "}
-          <strong data-testid="addons-total">{formatEuro(view.totals.addOnsTotal)}</strong>{" "}
-          <span className="text-muted-foreground">(paid once at checkout)</span>
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button asChild variant="outline" size="lg">
-            <Link to="/build">← Back to furniture</Link>
-          </Button>
-          <Button asChild variant="dark" size="lg">
-            <Link to="/cart">Continue to cart</Link>
-          </Button>
-        </div>
       </div>
     </PageShell>
   );
