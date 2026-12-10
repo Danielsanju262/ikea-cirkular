@@ -125,7 +125,7 @@ function PackagePage() {
                 aria-checked={selected}
                 onClick={() => setTierChoice(t)}
                 className={cn(
-                  "flex flex-col border-2 p-5 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "flex flex-col border-2 p-5 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                   selected ? "border-primary bg-info-soft" : "border-border hover:border-foreground",
                 )}
               >
@@ -192,7 +192,7 @@ function PackagePage() {
                 aria-checked={selected}
                 onClick={() => setCommitmentChoice(option.months)}
                 className={cn(
-                  "border-2 p-5 text-left transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "border-2 p-5 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                   selected ? "border-primary bg-info-soft" : "border-border hover:border-foreground",
                 )}
               >
