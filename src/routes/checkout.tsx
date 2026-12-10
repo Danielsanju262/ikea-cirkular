@@ -101,7 +101,7 @@ function validatePayment(
       const curYear = now.getFullYear();
       const curMonth = now.getMonth() + 1;
       if (expYear < curYear || (expYear === curYear && expMonth < curMonth)) {
-        errs.cardExpiry = "This card is expired — enter a future expiry date (e.g. 08/28).";
+        errs.cardExpiry = "This card is expired. Enter a future expiry date (e.g. 08/28).";
       }
     }
     if (!/^\d{3,4}$/.test(p.cardCvv.trim())) {
@@ -375,46 +375,15 @@ function CheckoutPage() {
           </section>
 
           <section aria-labelledby="payment-heading">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="payment-heading" className="text-xl font-bold">
-                4. Payment method
-              </h2>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  if (paymentMethod === "card") {
-                    setPayment((p) => ({
-                      ...p,
-                      cardHolder: `${form.firstName || "Camille"} ${form.lastName || "Dupont"}`.trim(),
-                      cardNumber: "4111 1111 1111 1234",
-                      cardExpiry: "08/28",
-                      cardCvv: "123",
-                    }));
-                  } else if (paymentMethod === "paypal") {
-                    setPayment((p) => ({
-                      ...p,
-                      paypalEmail: form.email || "camille.dupont@example.com",
-                    }));
-                  } else {
-                    setPayment((p) => ({
-                      ...p,
-                      sepaHolder: `${form.firstName || "Camille"} ${form.lastName || "Dupont"}`.trim(),
-                      sepaIban: "FR76 1234 5678 9012 3456 7890 123",
-                    }));
-                  }
-                }}
-              >
-                Fill sample test details
-              </Button>
-            </div>
+            <h2 id="payment-heading" className="text-xl font-bold">
+              4. Payment method
+            </h2>
 
             <div className="mt-4 flex items-start gap-3 bg-info-soft p-4 text-sm">
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
               <p>
                 <strong>IKEA Cirkulär checkout.</strong> Choose any payment option and enter details
-                matching the format—nothing is verified or charged.
+                matching the format. Nothing is verified or charged.
               </p>
             </div>
 
