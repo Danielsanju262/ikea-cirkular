@@ -83,10 +83,6 @@ export function ProductCard({
 
         <div className="mt-4 flex-1">
           <MonthlyPrice amount={rent.initial} />
-          <p className="mt-2 text-xs">
-            then <span className="font-bold text-success">{formatEuro(rent.loyalty)}/month</span>{" "}
-            after {commitment} months
-          </p>
           {explainer && <div className="mt-1">{explainer}</div>}
         </div>
 

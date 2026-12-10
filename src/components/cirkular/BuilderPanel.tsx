@@ -128,13 +128,6 @@ export function BuilderPanel({
             <span className="text-xs">/month</span>
           </span>
         </p>
-        <p className="mt-2 text-xs">
-          then{" "}
-          <span className="font-bold text-success">
-            {formatEuro(view.totals.loyaltyMonthly)}/month
-          </span>{" "}
-          after {builder.commitment} months
-        </p>
       </div>
 
       <div className="mt-5">{children}</div>
