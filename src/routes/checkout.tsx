@@ -88,11 +88,25 @@ function validatePayment(
   if (method === "card") {
     if (!p.cardHolder.trim()) errs.cardHolder = "Enter the name on the card.";
     const digits = p.cardNumber.replace(/\s/g, "");
-    if (!/^\d{16}$/.test(digits)) errs.cardNumber = "Enter a 16-digit card number (any 16 digits).";
-    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(p.cardExpiry.trim())) {
-      errs.cardExpiry = "Use MM/YY format (e.g. 09/28).";
+    if (!/^\d{16}$/.test(digits)) {
+      errs.cardNumber = "Enter all 16 digits of your card number (e.g. 1234 5678 9012 3456).";
     }
-    if (!/^\d{3,4}$/.test(p.cardCvv.trim())) errs.cardCvv = "Enter 3 or 4 digits.";
+    const expMatch = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(p.cardExpiry.trim());
+    if (!expMatch) {
+      errs.cardExpiry = "Use MM/YY format (e.g. 08/28).";
+    } else {
+      const expMonth = Number(expMatch[1]);
+      const expYear = 2000 + Number(expMatch[2]);
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth() + 1;
+      if (expYear < curYear || (expYear === curYear && expMonth < curMonth)) {
+        errs.cardExpiry = "This card is expired — enter a future expiry date (e.g. 08/28).";
+      }
+    }
+    if (!/^\d{3,4}$/.test(p.cardCvv.trim())) {
+      errs.cardCvv = "Enter a 3 or 4 digit security code (e.g. 123).";
+    }
   } else if (method === "paypal") {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.paypalEmail.trim())) {
       errs.paypalEmail = "Enter a valid PayPal email format (e.g. name@example.com).";
@@ -113,13 +127,16 @@ function validate(values: FormValues): Partial<Record<FieldName, string>> {
     if (!values[field.name].trim()) errors[field.name] = `Enter your ${field.label.toLowerCase()}.`;
   }
   if (values.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = "Enter a valid email address.";
+    errors.email = "Enter a valid email address (e.g. name@example.com).";
   }
   if (values.postcode.trim() && !/^\d{5}$/.test(values.postcode.trim())) {
-    errors.postcode = "Enter a 5-digit French postcode.";
+    errors.postcode = "Enter a 5-digit French postcode (e.g. 75001).";
   }
-  if (values.phone.trim() && !/^[+\d][\d\s.-]{6,}$/.test(values.phone.trim())) {
-    errors.phone = "Enter a valid phone number.";
+  if (values.phone.trim()) {
+    const phoneDigits = values.phone.replace(/\D/g, "");
+    if (!/^[+\d][\d\s.-]+$/.test(values.phone.trim()) || phoneDigits.length < 9 || phoneDigits.length > 15) {
+      errors.phone = "Enter a valid phone number (9–15 digits, e.g. 06 12 34 56 78).";
+    }
   }
   return errors;
 }
