@@ -8,7 +8,6 @@ import type { OrderView } from "@/lib/order";
 import { formatEuro } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import type { BuilderState } from "@/store/cirkular-store";
-import { RentExplainer } from "./RentExplainer";
 
 interface Props {
   view: OrderView;
@@ -136,14 +135,6 @@ export function BuilderPanel({
           </span>{" "}
           after {builder.commitment} months
         </p>
-        <div className="mt-2">
-          <RentExplainer
-            tier={builder.tier}
-            itemLimit={view.itemLimit}
-            commitment={builder.commitment}
-            example={view.items[0]?.product}
-          />
-        </div>
       </div>
 
       <div className="mt-5">{children}</div>

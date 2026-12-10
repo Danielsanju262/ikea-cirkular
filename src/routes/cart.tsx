@@ -3,7 +3,6 @@ import { useMemo } from "react";
 import { toast } from "sonner";
 
 import { OrderSummary } from "@/components/cirkular/OrderSummary";
-import { RentExplainer } from "@/components/cirkular/RentExplainer";
 import {
   ConditionBadge,
   EmptyState,
@@ -156,16 +155,6 @@ function CartPage() {
                       <dd className="font-bold">{formatEuro(item.product.secondHandValue)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground">Initial monthly rent</dt>
-                      <dd className="font-bold">{formatEuro(item.initial)}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-xs text-muted-foreground">
-                        Reduced rent after {builder.commitment} months
-                      </dt>
-                      <dd className="font-bold text-success">{formatEuro(item.loyalty)}</dd>
-                    </div>
-                    <div>
                       <dt className="text-xs text-muted-foreground">
                         Months to ownership after commitment
                       </dt>
@@ -190,12 +179,6 @@ function CartPage() {
                     >
                       Remove<span className="sr-only"> {item.product.name}</span>
                     </button>
-                    <RentExplainer
-                      tier={builder.tier}
-                      itemLimit={view.itemLimit}
-                      commitment={builder.commitment}
-                      example={item.product}
-                    />
                   </div>
                 </div>
               </li>

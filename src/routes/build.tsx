@@ -4,7 +4,6 @@ import { toast } from "sonner";
 
 import { BuilderPanel } from "@/components/cirkular/BuilderPanel";
 import { ProductCard } from "@/components/cirkular/ProductCard";
-import { RentExplainer } from "@/components/cirkular/RentExplainer";
 import { EmptyState, LoadingBlock, PageShell, StepBar } from "@/components/cirkular/shared";
 import { Button } from "@/components/ui/button";
 import {
@@ -448,22 +447,6 @@ function BuildPage() {
                   isFavourite={store.favourites.includes(product.id)}
                   onToggleFavourite={() => store.toggleFavourite(product.id)}
                   actions={actionsFor(product)}
-                  explainer={
-                    <RentExplainer
-                      tier={builder.tier}
-                      itemLimit={itemLimit}
-                      commitment={builder.commitment}
-                      example={product}
-                    >
-                      <button
-                        type="button"
-                        className="text-xs font-bold text-primary underline underline-offset-2 hover:no-underline"
-                      >
-                        How is my rent calculated?
-                        <span className="sr-only"> ({product.name})</span>
-                      </button>
-                    </RentExplainer>
-                  }
                 />
               ))}
             </div>
