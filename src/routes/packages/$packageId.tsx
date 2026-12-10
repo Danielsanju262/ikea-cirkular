@@ -83,7 +83,7 @@ function PackagePage() {
   };
 
   return (
-    <PageShell>
+    <PageShell className="pb-28 lg:pb-8">
       <StepBar current={1} />
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
         <Photo
@@ -232,6 +232,21 @@ function PackagePage() {
         <p className="text-sm text-muted-foreground">
           {pkg.name} · {TIER_LABELS[tier]} · {itemLimit} items · {commitment}-month minimum
         </p>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3 shadow-lg lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <p className="min-w-0 text-sm">
+            <span className="block font-bold">
+              {pkg.name} · {TIER_LABELS[tier]}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {itemLimit} items · {commitment}-month minimum
+            </span>
+          </p>
+          <Button variant="dark" onClick={start}>
+            Choose furniture →
+          </Button>
+        </div>
       </div>
     </PageShell>
   );

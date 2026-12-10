@@ -598,6 +598,18 @@ function CheckoutPage() {
             {errors.agreement && (
               <p className="mt-2 text-sm text-destructive">{errors.agreement}</p>
             )}
+            <div className="mt-5 lg:hidden">
+              <Button type="submit" variant="dark" size="lg" className="w-full" disabled={submitting}>
+                {submitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Authorizing payment…
+                  </>
+                ) : (
+                  `Confirm payment · ${formatEuro(t.payableToday)}`
+                )}
+              </Button>
+            </div>
           </div>
         </div>
 

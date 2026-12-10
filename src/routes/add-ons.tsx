@@ -64,8 +64,10 @@ function AddOnsPage() {
   );
   const discount = Math.round(ADDON_DISCOUNT_RATE * 100);
 
+  const addOnCount = Object.values(builder.addOns).reduce((sum, q) => sum + q, 0);
+
   return (
-    <PageShell>
+    <PageShell className="pb-28">
       <StepBar current={3} />
       <h1 className="text-3xl font-bold">Complete your home with new accessories</h1>
       <p className="mt-3 max-w-3xl text-muted-foreground">
@@ -155,6 +157,25 @@ function AddOnsPage() {
             </article>
           );
         })}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3 shadow-lg">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+          <p className="text-sm">
+            <span className="font-bold">
+              {addOnCount === 0
+                ? "No add-ons selected (optional)"
+                : `${addOnCount} add-on${addOnCount === 1 ? "" : "s"} · ${formatEuro(view.totals.addOnsTotal)}`}
+            </span>
+            <span className="hidden text-muted-foreground sm:inline">
+              {" "}
+              · Monthly rent stays at {formatEuro(view.totals.initialMonthly)}
+            </span>
+          </p>
+          <Button asChild variant="dark">
+            <Link to="/cart">Continue to cart →</Link>
+          </Button>
+        </div>
       </div>
     </PageShell>
   );

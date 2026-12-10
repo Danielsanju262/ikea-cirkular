@@ -9,6 +9,7 @@ import {
   PageShell,
   Photo,
 } from "@/components/cirkular/shared";
+import { Button } from "@/components/ui/button";
 import { getProduct } from "@/data/inventory";
 import { categoryLabel, getPackage } from "@/data/packages";
 import { getReviewsForProduct, summarizeReviews } from "@/data/reviews";
@@ -89,9 +90,21 @@ function FavouritesPage() {
                   );
                 })}
               </p>
+              {p.compatiblePackages[0] && (
+                <div className="mt-3">
+                  <Button asChild variant="dark" size="sm">
+                    <Link
+                      to="/packages/$packageId"
+                      params={{ packageId: p.compatiblePackages[0] }}
+                    >
+                      Explore package →
+                    </Link>
+                  </Button>
+                </div>
+              )}
               <button
                 type="button"
-                className="mt-2 text-sm font-bold underline underline-offset-4"
+                className="mt-2 block text-sm font-bold underline underline-offset-4"
                 onClick={() => store.toggleFavourite(p.id)}
               >
                 Remove<span className="sr-only"> {p.name} from favourites</span>

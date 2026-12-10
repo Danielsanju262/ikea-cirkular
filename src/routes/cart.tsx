@@ -70,7 +70,7 @@ function CartPage() {
   const missing = view.slots.filter((s) => s.remaining > 0);
 
   return (
-    <PageShell>
+    <PageShell className="pb-28 lg:pb-8">
       <StepBar current={4} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -274,6 +274,24 @@ function CartPage() {
               )}
             </OrderSummary>
           </div>
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3 shadow-lg lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <p className="min-w-0 text-sm">
+            <span className="block font-bold">{formatEuro(t.initialMonthly)}/month</span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {formatEuro(t.payableToday)} payable today
+            </span>
+          </p>
+          <Button
+            variant="dark"
+            disabled={!view.complete}
+            onClick={() => void navigate({ to: "/checkout" })}
+          >
+            Go to checkout →
+          </Button>
         </div>
       </div>
     </PageShell>

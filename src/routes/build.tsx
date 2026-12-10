@@ -62,6 +62,7 @@ function BuildPage() {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const continueRef = useRef<HTMLDivElement>(null);
+  const tablistRef = useRef<HTMLDivElement>(null);
   const wasCompleteRef = useRef(false);
 
   useEffect(() => {
@@ -149,7 +150,16 @@ function BuildPage() {
   };
 
   const select = (product: Product) => {
-    if (store.selectProduct(product.id)) toast.success(`${product.name} added to your package`);
+    if (store.selectProduct(product.id)) {
+      toast.success(`${product.name} added to your package`);
+      // If this fills the last slot of the active category (and package isn't complete yet),
+      // scroll up to the category tabs so the user sees the next open category clearly.
+      if (activeSlot && activeSlot.remaining === 1 && view.items.length + 1 < itemLimit) {
+        window.setTimeout(() => {
+          tablistRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 120);
+      }
+    }
   };
 
   const actionsFor = (product: Product) => {
@@ -308,9 +318,10 @@ function BuildPage() {
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           <div
+            ref={tablistRef}
             role="tablist"
             aria-label="Furniture categories"
-            className="flex gap-2 overflow-x-auto pb-2"
+            className="flex scroll-mt-4 gap-2 overflow-x-auto pb-2"
           >
             {view.slots.map((slot) => {
               const isActive = slot.category === activeCategory;
@@ -501,19 +512,27 @@ function BuildPage() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background p-3 shadow-lg lg:hidden">
+      <div
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 border-t p-3 shadow-lg",
+          view.complete ? "border-t-2 border-success bg-success-soft" : "bg-background lg:hidden",
+        )}
+      >
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
           <p className="min-w-0 text-sm">
             <span className="block font-bold">
-              {view.items.length} of {itemLimit} items
+              {view.complete
+                ? `All ${itemLimit} items selected!`
+                : `${view.items.length} of ${itemLimit} items`}
             </span>
             <span className="block truncate text-muted-foreground">
               {formatEuro(view.totals.initialMonthly)}/month
+              {view.complete ? " · Ready for add-ons" : ""}
             </span>
           </p>
           <Dialog open={mobilePanelOpen} onOpenChange={setMobilePanelOpen}>
             <DialogTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="lg:hidden">
                 View package
               </Button>
             </DialogTrigger>
@@ -547,7 +566,7 @@ function BuildPage() {
             disabled={!view.complete}
             onClick={() => void navigate({ to: "/add-ons" })}
           >
-            Continue
+            {view.complete ? "Continue to add-ons →" : "Continue"}
           </Button>
         </div>
       </div>
