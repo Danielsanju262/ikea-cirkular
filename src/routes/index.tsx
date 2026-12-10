@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BadgeCheck, KeyRound, TrendingDown, Wallet } from "lucide-react";
+import { BadgeCheck, KeyRound, Wallet } from "lucide-react";
 
 import { Lifecycle } from "@/components/cirkular/Lifecycle";
 import { PackageCard } from "@/components/cirkular/PackageCard";
@@ -42,11 +42,6 @@ const BENEFITS = [
     icon: BadgeCheck,
     title: "Quality-checked second-hand IKEA furniture",
     text: "Every item is inspected, refurbished and graded before it reaches you.",
-  },
-  {
-    icon: TrendingDown,
-    title: "Lower monthly rent after your minimum commitment",
-    text: "Once your commitment is complete, delivery costs drop out of your rent.",
   },
   {
     icon: KeyRound,
@@ -99,7 +94,7 @@ function Index() {
 
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <h2 className="text-3xl font-bold">Why rent with Cirkulär</h2>
-        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 grid gap-6 md:grid-cols-3">
           {BENEFITS.map((b) => (
             <li key={b.title} className="border-t-4 border-primary bg-secondary p-6">
               <b.icon className="size-8 text-primary" />
