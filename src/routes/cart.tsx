@@ -149,10 +149,14 @@ function CartPage() {
                     </div>
                     <ConditionBadge condition={item.product.condition} />
                   </div>
-                  <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                  <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
                     <div>
                       <dt className="text-xs text-muted-foreground">Second-hand value</dt>
                       <dd className="font-bold">{formatEuro(item.product.secondHandValue)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Initial monthly rent</dt>
+                      <dd className="font-bold">{formatEuro(item.initial)}</dd>
                     </div>
                     <div>
                       <dt className="text-xs text-muted-foreground">
