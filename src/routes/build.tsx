@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { BuilderPanel } from "@/components/cirkular/BuilderPanel";
@@ -61,6 +61,17 @@ function BuildPage() {
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
+  const continueRef = useRef<HTMLDivElement>(null);
+  const wasCompleteRef = useRef(false);
+
+  useEffect(() => {
+    const isComplete = Boolean(view?.complete);
+    if (isComplete && !wasCompleteRef.current) {
+      toast.success("All items selected! Ready to continue to add-ons.");
+      continueRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    wasCompleteRef.current = isComplete;
+  }, [view?.complete]);
 
   // Highest monthly rent of any product this package could hold: the top of the price filter.
   const priceCeiling = useMemo(() => {
@@ -326,6 +337,18 @@ function BuildPage() {
             })}
           </div>
 
+          {view.complete && !replacing && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-2 border-success bg-success-soft p-4 text-sm">
+              <p>
+                <strong>Your {pkg.name} package is complete!</strong> All {itemLimit} items are
+                selected.
+              </p>
+              <Button variant="dark" size="sm" onClick={() => void navigate({ to: "/add-ons" })}>
+                Continue to add-ons →
+              </Button>
+            </div>
+          )}
+
           {replacing && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 bg-info-soft p-4 text-sm">
               <p>
@@ -454,7 +477,7 @@ function BuildPage() {
         </div>
 
         <div>
-          <div className="lg:sticky lg:top-4">
+          <div ref={continueRef} className="lg:sticky lg:top-4">
             <BuilderPanel
               view={view}
               builder={builder}

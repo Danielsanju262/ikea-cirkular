@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { PageShell, Photo, StepBar } from "@/components/cirkular/shared";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,8 @@ function PackagePage() {
   const samePackage = builder.packageId === packageId;
   const [tierChoice, setTierChoice] = useState<TierId | null>(null);
   const [commitmentChoice, setCommitmentChoice] = useState<CommitmentMonths | null>(null);
+  const commitmentRef = useRef<HTMLElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
 
   if (!pkg) return null;
 
@@ -123,7 +125,10 @@ function PackagePage() {
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                onClick={() => setTierChoice(t)}
+                onClick={() => {
+                  setTierChoice(t);
+                  commitmentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
                 className={cn(
                   "flex flex-col border-2 p-5 text-left transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                   selected ? "border-primary bg-info-soft" : "border-border hover:border-foreground hover:bg-secondary/50",
@@ -173,7 +178,7 @@ function PackagePage() {
         </div>
       </section>
 
-      <section className="mt-12" aria-labelledby="commitment-heading">
+      <section ref={commitmentRef} className="mt-12" aria-labelledby="commitment-heading">
         <h2 id="commitment-heading" className="text-2xl font-bold">
           2. How long would you like to commit to renting your furniture?
         </h2>
@@ -190,7 +195,10 @@ function PackagePage() {
                 type="button"
                 role="radio"
                 aria-checked={selected}
-                onClick={() => setCommitmentChoice(option.months)}
+                onClick={() => {
+                  setCommitmentChoice(option.months);
+                  ctaRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }}
                 className={cn(
                   "border-2 p-5 text-left transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                   selected ? "border-primary bg-info-soft" : "border-border hover:border-foreground hover:bg-secondary/50",
@@ -214,7 +222,7 @@ function PackagePage() {
         </div>
       </section>
 
-      <div className="mt-10 flex flex-wrap items-center gap-4 border-t pt-6">
+      <div ref={ctaRef} className="mt-10 flex flex-wrap items-center gap-4 border-t pt-6">
         <Button asChild variant="outline" size="lg">
           <Link to="/packages">← Back to packages</Link>
         </Button>

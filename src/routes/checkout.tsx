@@ -242,6 +242,13 @@ function CheckoutPage() {
     setErrors(found);
     if (Object.keys(found).length > 0) {
       toast.error("Please check the highlighted fields.");
+      window.setTimeout(() => {
+        const firstErr = document.querySelector<HTMLElement>(
+          "[aria-invalid='true'], .border-destructive",
+        );
+        firstErr?.scrollIntoView({ behavior: "smooth", block: "center" });
+        firstErr?.focus();
+      }, 50);
       return;
     }
     const paymentSummary =
