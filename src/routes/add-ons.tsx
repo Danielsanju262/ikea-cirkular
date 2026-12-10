@@ -74,14 +74,9 @@ function AddOnsPage() {
         They are one-time purchases: they don't count towards your {view.itemLimit}-item package
         and don't change your monthly rent.
       </p>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Button asChild variant="outline">
-          <Link to="/cart">Skip this step</Link>
-        </Button>
-        <p className="text-sm text-muted-foreground">
-          Monthly rent stays at {formatEuro(view.totals.initialMonthly)}.
-        </p>
-      </div>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Monthly rent stays at {formatEuro(view.totals.initialMonthly)}.
+      </p>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {sorted.map((addOn) => {
