@@ -3,10 +3,9 @@ import { BadgeCheck, KeyRound, Wallet } from "lucide-react";
 
 import { Lifecycle } from "@/components/cirkular/Lifecycle";
 import { PackageCard } from "@/components/cirkular/PackageCard";
-import { MonthlyPrice, Photo } from "@/components/cirkular/shared";
+import { Photo } from "@/components/cirkular/shared";
 import { Button } from "@/components/ui/button";
 import { PACKAGES } from "@/data/packages";
-import { billedItemRent, formatEuro } from "@/lib/pricing";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
@@ -51,8 +50,6 @@ const BENEFITS = [
 ];
 
 function Index() {
-  const example = billedItemRent(32.99, "basic", 4, 6);
-
   return (
     <main>
       <section className="bg-primary text-primary-foreground">
@@ -133,38 +130,6 @@ function Index() {
           {PACKAGES.slice(0, 4).map((pkg) => (
             <PackageCard key={pkg.id} pkg={pkg} />
           ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
-        <div className="grid gap-8 border p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div>
-            <h2 className="text-2xl font-bold">Your rent follows the furniture you choose</h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">
-              There are no fixed package prices. Each piece has its own monthly rent, based on its
-              second-hand value, your package size and how long you commit. For example, a STEFAN
-              chair valued at {formatEuro(32.99)} in a 4-item IKEA Elev package with a 6-month
-              commitment:
-            </p>
-            <Button asChild variant="link" className="mt-2 h-auto p-0">
-              <Link to="/how-it-works">See the full calculation</Link>
-            </Button>
-          </div>
-          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            <div>
-              <dt className="mb-2 text-sm font-bold">During your commitment</dt>
-              <dd>
-                <MonthlyPrice amount={example.initial} size="lg" />
-              </dd>
-            </div>
-            <div>
-              <dt className="mb-1 text-sm font-bold">After 6 months</dt>
-              <dd className="text-2xl font-bold text-success">
-                {formatEuro(example.loyalty)}
-                <span className="text-sm font-normal text-foreground"> /month</span>
-              </dd>
-            </div>
-          </dl>
         </div>
       </section>
     </main>
