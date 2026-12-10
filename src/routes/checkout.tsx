@@ -616,17 +616,7 @@ function CheckoutPage() {
         <div>
           <div className="lg:sticky lg:top-4">
             <OrderSummary view={view} builder={builder}>
-              <Button type="submit" variant="dark" size="lg" className="w-full" disabled={submitting}>
-                {submitting ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Authorizing payment…
-                  </>
-                ) : (
-                  "Confirm payment"
-                )}
-              </Button>
-              <Button asChild variant="outline" className="mt-2 w-full">
+              <Button asChild variant="outline" className="w-full">
                 <Link to="/cart">← Back to cart</Link>
               </Button>
               <p className="mt-2 text-center text-xs text-muted-foreground">

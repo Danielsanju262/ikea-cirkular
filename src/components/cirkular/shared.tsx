@@ -4,8 +4,11 @@ import type { ReactNode } from "react";
 
 import { CONDITIONS, type ConditionId } from "@/data/inventory";
 import { imageUrl } from "@/data/images";
+import { getPackage } from "@/data/packages";
+import { isPackageComplete } from "@/lib/builder";
 import { formatEuro } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { useCirkular } from "@/store/cirkular-store";
 import { Button } from "@/components/ui/button";
 
 export function PageShell({ children, className }: { children: ReactNode; className?: string }) {
@@ -79,11 +82,17 @@ const STEPS = [
 ] as const;
 
 export function StepBar({ current }: { current: 1 | 2 | 3 | 4 | 5 }) {
+  const { builder } = useCirkular();
+  const pkg = builder.packageId ? getPackage(builder.packageId) : undefined;
+  const packageComplete = pkg ? isPackageComplete(pkg, builder.tier, builder.selections) : false;
+
   return (
     <ol className="mb-8 flex items-center gap-2 overflow-x-auto text-sm" aria-label="Steps">
       {STEPS.map((step, i) => {
         const n = i + 1;
         const done = n < current;
+        const canJumpForward = n > current && packageComplete;
+        const clickable = done || canJumpForward;
         return (
           <li key={step.label} className="flex shrink-0 items-center gap-2">
             {i > 0 && <span className="h-px w-4 bg-border sm:w-8" />}
@@ -97,7 +106,7 @@ export function StepBar({ current }: { current: 1 | 2 | 3 | 4 | 5 }) {
             >
               {done ? <Check className="size-3.5" /> : n}
             </span>
-            {done ? (
+            {clickable ? (
               <Link to={step.to} className="font-bold underline-offset-4 hover:underline">
                 {step.label}
               </Link>
