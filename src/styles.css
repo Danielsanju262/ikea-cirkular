@@ -171,6 +171,12 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+  }
 }
 
 /* The yellow price tag used for monthly rent, like IKEA's price labels. */

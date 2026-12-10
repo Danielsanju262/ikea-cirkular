@@ -267,9 +267,6 @@ function CartPage() {
               <Button asChild variant="outline" className="mt-2 w-full">
                 <Link to="/add-ons">← Back to add-ons</Link>
               </Button>
-              <Button asChild variant="ghost" className="mt-1 w-full">
-                <Link to="/build">Edit furniture</Link>
-              </Button>
               {!view.complete && (
                 <p className="mt-2 text-center text-xs text-muted-foreground">
                   Fill every furniture slot to check out.
