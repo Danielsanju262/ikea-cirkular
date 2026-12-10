@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { PackageCheck, ShieldCheck } from "lucide-react";
+import { CreditCard, Landmark, PackageCheck, ShieldCheck, Wallet } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -36,6 +36,76 @@ const FIELDS = [
 
 type FieldName = (typeof FIELDS)[number]["name"];
 type FormValues = Record<FieldName, string>;
+type PaymentType = "card" | "paypal" | "sepa";
+
+interface PaymentValues {
+  cardHolder: string;
+  cardNumber: string;
+  cardExpiry: string;
+  cardCvv: string;
+  paypalEmail: string;
+  sepaHolder: string;
+  sepaIban: string;
+}
+
+type PaymentErrorKey =
+  | "cardHolder"
+  | "cardNumber"
+  | "cardExpiry"
+  | "cardCvv"
+  | "paypalEmail"
+  | "sepaHolder"
+  | "sepaIban";
+
+function formatCardNumber(raw: string): string {
+  return raw
+    .replace(/\D/g, "")
+    .slice(0, 16)
+    .replace(/(.{4})/g, "$1 ")
+    .trim();
+}
+
+function formatExpiry(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+}
+
+function formatIban(raw: string): string {
+  return raw
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .toUpperCase()
+    .slice(0, 34)
+    .replace(/(.{4})/g, "$1 ")
+    .trim();
+}
+
+function validatePayment(
+  method: PaymentType,
+  p: PaymentValues,
+): Partial<Record<PaymentErrorKey, string>> {
+  const errs: Partial<Record<PaymentErrorKey, string>> = {};
+  if (method === "card") {
+    if (!p.cardHolder.trim()) errs.cardHolder = "Enter the name on the card.";
+    const digits = p.cardNumber.replace(/\s/g, "");
+    if (!/^\d{16}$/.test(digits)) errs.cardNumber = "Enter a 16-digit card number (any 16 digits).";
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(p.cardExpiry.trim())) {
+      errs.cardExpiry = "Use MM/YY format (e.g. 09/28).";
+    }
+    if (!/^\d{3,4}$/.test(p.cardCvv.trim())) errs.cardCvv = "Enter 3 or 4 digits.";
+  } else if (method === "paypal") {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.paypalEmail.trim())) {
+      errs.paypalEmail = "Enter a valid PayPal email format (e.g. name@example.com).";
+    }
+  } else if (method === "sepa") {
+    if (!p.sepaHolder.trim()) errs.sepaHolder = "Enter the account holder name.";
+    const iban = p.sepaIban.replace(/\s/g, "").toUpperCase();
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(iban)) {
+      errs.sepaIban = "Use IBAN format (e.g. FR76 1234 5678 9012 3456 7890 123).";
+    }
+  }
+  return errs;
+}
 
 function validate(values: FormValues): Partial<Record<FieldName, string>> {
   const errors: Partial<Record<FieldName, string>> = {};
@@ -83,9 +153,21 @@ function CheckoutPage() {
   const dates = useMemo(() => deliveryOptions(), []);
 
   const [values, setValues] = useState<FormValues | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<FieldName | "date" | "agreement", string>>>({});
+  const [errors, setErrors] = useState<
+    Partial<Record<FieldName | PaymentErrorKey | "date" | "agreement", string>>
+  >({});
   const [deliveryDate, setDeliveryDate] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentType>("card");
+  const [payment, setPayment] = useState<PaymentValues>({
+    cardHolder: "",
+    cardNumber: "",
+    cardExpiry: "",
+    cardCvv: "",
+    paypalEmail: "",
+    sepaHolder: "",
+    sepaIban: "",
+  });
 
   if (!store.hydrated) {
     return (
@@ -133,7 +215,10 @@ function CheckoutPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const found: typeof errors = validate(form);
+    const found: typeof errors = {
+      ...validate(form),
+      ...validatePayment(paymentMethod, payment),
+    };
     if (!deliveryDate) found.date = "Choose a delivery date.";
     if (!accepted) found.agreement = "Accept the simulated rental agreement to continue.";
     setErrors(found);
@@ -141,10 +226,17 @@ function CheckoutPage() {
       toast.error("Please check the highlighted fields.");
       return;
     }
+    const paymentSummary =
+      paymentMethod === "card"
+        ? `Card ending in ${payment.cardNumber.replace(/\s/g, "").slice(-4)}`
+        : paymentMethod === "paypal"
+          ? `PayPal (${payment.paypalEmail.trim()})`
+          : `SEPA IBAN •••• ${payment.sepaIban.replace(/\s/g, "").slice(-4)}`;
     store.placeOrder({
       customerName: `${form.firstName.trim()} ${form.lastName.trim()}`,
       deliveryAddress: `${form.address.trim()}, ${form.postcode.trim()} ${form.city.trim()}`,
       deliveryDate,
+      paymentMethod: paymentSummary,
     });
     toast.success("Simulated payment confirmed. Welcome to Cirkulär!");
     void navigate({ to: "/my-cirkular" });
@@ -267,16 +359,244 @@ function CheckoutPage() {
           </section>
 
           <section aria-labelledby="payment-heading">
-            <h2 id="payment-heading" className="text-xl font-bold">
-              4. Payment
-            </h2>
-            <div className="mt-4 flex items-start gap-3 border p-4 text-sm">
-              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="payment-heading" className="text-xl font-bold">
+                4. Payment method
+              </h2>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (paymentMethod === "card") {
+                    setPayment((p) => ({
+                      ...p,
+                      cardHolder: `${form.firstName || "Camille"} ${form.lastName || "Dupont"}`.trim(),
+                      cardNumber: "4111 1111 1111 1234",
+                      cardExpiry: "08/28",
+                      cardCvv: "123",
+                    }));
+                  } else if (paymentMethod === "paypal") {
+                    setPayment((p) => ({
+                      ...p,
+                      paypalEmail: form.email || "camille.dupont@example.com",
+                    }));
+                  } else {
+                    setPayment((p) => ({
+                      ...p,
+                      sepaHolder: `${form.firstName || "Camille"} ${form.lastName || "Dupont"}`.trim(),
+                      sepaIban: "FR76 1234 5678 9012 3456 7890 123",
+                    }));
+                  }
+                }}
+              >
+                Fill sample test details
+              </Button>
+            </div>
+
+            <div className="mt-4 flex items-start gap-3 bg-info-soft p-4 text-sm">
+              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
               <p>
-                <strong>Simulated payment only.</strong> This prototype does not take real
-                payments and never asks for card or bank details. Confirming creates a demo order
-                you can follow in My Cirkulär.
+                <strong>Simulated IKEA checkout.</strong> Choose any payment option and enter fake
+                details matching the format—nothing is verified or charged.
               </p>
+            </div>
+
+            <div className="mt-4 space-y-3" role="radiogroup" aria-labelledby="payment-heading">
+              {/* Option 1: Credit / Debit Card */}
+              <div
+                className={cn(
+                  "border-2 transition-colors",
+                  paymentMethod === "card" ? "border-primary bg-background" : "border-border",
+                )}
+              >
+                <label className="flex cursor-pointer items-center justify-between gap-3 p-4">
+                  <span className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      className="size-4 accent-primary"
+                      checked={paymentMethod === "card"}
+                      onChange={() => setPaymentMethod("card")}
+                    />
+                    <CreditCard className="size-5 text-primary" />
+                    <span>
+                      <span className="block font-bold">Credit or debit card</span>
+                      <span className="block text-xs text-muted-foreground">
+                        Visa · Mastercard · Carte Bancaire
+                      </span>
+                    </span>
+                  </span>
+                </label>
+                {paymentMethod === "card" && (
+                  <div className="grid gap-4 border-t bg-secondary/40 p-4 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <Label htmlFor="cardHolder">Name on card</Label>
+                      <Input
+                        id="cardHolder"
+                        value={payment.cardHolder}
+                        onChange={(e) => setPayment({ ...payment, cardHolder: e.target.value })}
+                        placeholder="Camille Dupont"
+                        className={cn("mt-1.5 h-11 bg-background", errors.cardHolder && "border-destructive")}
+                      />
+                      {errors.cardHolder && (
+                        <p className="mt-1 text-xs text-destructive">{errors.cardHolder}</p>
+                      )}
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label htmlFor="cardNumber">Card number (16 digits)</Label>
+                      <Input
+                        id="cardNumber"
+                        inputMode="numeric"
+                        value={payment.cardNumber}
+                        onChange={(e) =>
+                          setPayment({ ...payment, cardNumber: formatCardNumber(e.target.value) })
+                        }
+                        placeholder="1234 5678 9012 3456"
+                        className={cn("mt-1.5 h-11 bg-background tabular-nums", errors.cardNumber && "border-destructive")}
+                      />
+                      {errors.cardNumber && (
+                        <p className="mt-1 text-xs text-destructive">{errors.cardNumber}</p>
+                      )}
+                    </div>
+                    <div>
+                      <Label htmlFor="cardExpiry">Expiry date (MM/YY)</Label>
+                      <Input
+                        id="cardExpiry"
+                        inputMode="numeric"
+                        value={payment.cardExpiry}
+                        onChange={(e) =>
+                          setPayment({ ...payment, cardExpiry: formatExpiry(e.target.value) })
+                        }
+                        placeholder="08/28"
+                        className={cn("mt-1.5 h-11 bg-background tabular-nums", errors.cardExpiry && "border-destructive")}
+                      />
+                      {errors.cardExpiry && (
+                        <p className="mt-1 text-xs text-destructive">{errors.cardExpiry}</p>
+                      )}
+                    </div>
+                    <div>
+                      <Label htmlFor="cardCvv">Security code (CVV)</Label>
+                      <Input
+                        id="cardCvv"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={payment.cardCvv}
+                        onChange={(e) =>
+                          setPayment({ ...payment, cardCvv: e.target.value.replace(/\D/g, "").slice(0, 4) })
+                        }
+                        placeholder="123"
+                        className={cn("mt-1.5 h-11 bg-background tabular-nums", errors.cardCvv && "border-destructive")}
+                      />
+                      {errors.cardCvv && (
+                        <p className="mt-1 text-xs text-destructive">{errors.cardCvv}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Option 2: PayPal */}
+              <div
+                className={cn(
+                  "border-2 transition-colors",
+                  paymentMethod === "paypal" ? "border-primary bg-background" : "border-border",
+                )}
+              >
+                <label className="flex cursor-pointer items-center justify-between gap-3 p-4">
+                  <span className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      className="size-4 accent-primary"
+                      checked={paymentMethod === "paypal"}
+                      onChange={() => setPaymentMethod("paypal")}
+                    />
+                    <Wallet className="size-5 text-primary" />
+                    <span>
+                      <span className="block font-bold">PayPal</span>
+                      <span className="block text-xs text-muted-foreground">
+                        Fast online checkout with your PayPal email
+                      </span>
+                    </span>
+                  </span>
+                </label>
+                {paymentMethod === "paypal" && (
+                  <div className="border-t bg-secondary/40 p-4">
+                    <Label htmlFor="paypalEmail">PayPal email</Label>
+                    <Input
+                      id="paypalEmail"
+                      type="email"
+                      value={payment.paypalEmail}
+                      onChange={(e) => setPayment({ ...payment, paypalEmail: e.target.value })}
+                      placeholder="name@example.com"
+                      className={cn("mt-1.5 h-11 bg-background", errors.paypalEmail && "border-destructive")}
+                    />
+                    {errors.paypalEmail && (
+                      <p className="mt-1 text-xs text-destructive">{errors.paypalEmail}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Option 3: SEPA Direct Debit */}
+              <div
+                className={cn(
+                  "border-2 transition-colors",
+                  paymentMethod === "sepa" ? "border-primary bg-background" : "border-border",
+                )}
+              >
+                <label className="flex cursor-pointer items-center justify-between gap-3 p-4">
+                  <span className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      className="size-4 accent-primary"
+                      checked={paymentMethod === "sepa"}
+                      onChange={() => setPaymentMethod("sepa")}
+                    />
+                    <Landmark className="size-5 text-primary" />
+                    <span>
+                      <span className="block font-bold">SEPA Direct Debit</span>
+                      <span className="block text-xs text-muted-foreground">
+                        Direct bank mandate in € via IBAN
+                      </span>
+                    </span>
+                  </span>
+                </label>
+                {paymentMethod === "sepa" && (
+                  <div className="grid gap-4 border-t bg-secondary/40 p-4">
+                    <div>
+                      <Label htmlFor="sepaHolder">Account holder name</Label>
+                      <Input
+                        id="sepaHolder"
+                        value={payment.sepaHolder}
+                        onChange={(e) => setPayment({ ...payment, sepaHolder: e.target.value })}
+                        placeholder="Camille Dupont"
+                        className={cn("mt-1.5 h-11 bg-background", errors.sepaHolder && "border-destructive")}
+                      />
+                      {errors.sepaHolder && (
+                        <p className="mt-1 text-xs text-destructive">{errors.sepaHolder}</p>
+                      )}
+                    </div>
+                    <div>
+                      <Label htmlFor="sepaIban">IBAN</Label>
+                      <Input
+                        id="sepaIban"
+                        value={payment.sepaIban}
+                        onChange={(e) =>
+                          setPayment({ ...payment, sepaIban: formatIban(e.target.value) })
+                        }
+                        placeholder="FR76 1234 5678 9012 3456 7890 123"
+                        className={cn("mt-1.5 h-11 bg-background tabular-nums", errors.sepaIban && "border-destructive")}
+                      />
+                      {errors.sepaIban && (
+                        <p className="mt-1 text-xs text-destructive">{errors.sepaIban}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         </div>

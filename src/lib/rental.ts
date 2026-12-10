@@ -40,6 +40,8 @@ export interface Rental {
   deposit: number;
   customerName: string;
   deliveryAddress: string;
+  paymentMethod?: string;
+  deliveryStage?: 0 | 1 | 2 | 3;
 }
 
 export interface RentalStatus {

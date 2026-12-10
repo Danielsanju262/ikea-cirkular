@@ -67,6 +67,7 @@ export interface OrderDetails {
   customerName: string;
   deliveryAddress: string;
   deliveryDate: string;
+  paymentMethod: string;
 }
 
 interface StoreApi extends StoreState {
@@ -82,6 +83,7 @@ interface StoreApi extends StoreState {
   setAddOn: (id: string, quantity: number) => void;
   placeOrder: (details: OrderDetails) => void;
   clearBuilder: () => void;
+  setDeliveryStage: (stage: 0 | 1 | 2 | 3) => void;
   advanceMonth: () => void;
   returnFurniture: () => void;
   clearRental: () => void;
@@ -262,6 +264,8 @@ export function CirkularStoreProvider({ children }: { children: ReactNode }) {
         deposit: totals.deposit,
         customerName: details.customerName,
         deliveryAddress: details.deliveryAddress,
+        paymentMethod: details.paymentMethod,
+        deliveryStage: 0,
       };
       return { ...s, rental, builder: EMPTY_BUILDER };
     });
@@ -269,6 +273,11 @@ export function CirkularStoreProvider({ children }: { children: ReactNode }) {
 
   const clearBuilder = useCallback(
     () => setState((s) => ({ ...s, builder: EMPTY_BUILDER })),
+    [],
+  );
+
+  const setDeliveryStage = useCallback<StoreApi["setDeliveryStage"]>(
+    (stage) => setState((s) => (s.rental ? { ...s, rental: { ...s.rental, deliveryStage: stage } } : s)),
     [],
   );
 
@@ -334,6 +343,7 @@ export function CirkularStoreProvider({ children }: { children: ReactNode }) {
       setAddOn,
       placeOrder,
       clearBuilder,
+      setDeliveryStage,
       advanceMonth,
       returnFurniture,
       clearRental,
@@ -355,6 +365,7 @@ export function CirkularStoreProvider({ children }: { children: ReactNode }) {
       setAddOn,
       placeOrder,
       clearBuilder,
+      setDeliveryStage,
       advanceMonth,
       returnFurniture,
       clearRental,

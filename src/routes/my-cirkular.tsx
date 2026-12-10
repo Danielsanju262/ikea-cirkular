@@ -1,6 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarClock, PartyPopper, Sparkles } from "lucide-react";
-import { useState } from "react";
+import {
+  CalendarClock,
+  Check,
+  ClipboardCheck,
+  Home,
+  PartyPopper,
+  Play,
+  Sparkles,
+  Truck,
+  Wrench,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { ReviewsDialog } from "@/components/cirkular/ReviewsDialog";
@@ -28,7 +38,31 @@ import { OWNERSHIP_INSTALMENTS, TIER_LABELS } from "@/data/pricing-config";
 import { pageHead } from "@/lib/head";
 import { formatEuro } from "@/lib/pricing";
 import { addMonths, paidTowardsOwnership, rentalStatus } from "@/lib/rental";
+import { cn } from "@/lib/utils";
 import { useCirkular } from "@/store/cirkular-store";
+
+const DELIVERY_STAGES = [
+  {
+    icon: ClipboardCheck,
+    title: "Order received",
+    detail: "Order confirmed and payment authorized.",
+  },
+  {
+    icon: Wrench,
+    title: "Quality check & assembly",
+    detail: "Cleaned, inspected & pre-assembled at IKEA Seconde Vie.",
+  },
+  {
+    icon: Truck,
+    title: "Out for delivery",
+    detail: "Loaded on the IKEA delivery van to your address.",
+  },
+  {
+    icon: Home,
+    title: "Delivered",
+    detail: "Arrived pre-assembled and ready to use!",
+  },
+] as const;
 
 export const Route = createFileRoute("/my-cirkular")({
   head: () =>
@@ -59,6 +93,28 @@ function MyCirkularPage() {
   const store = useCirkular();
   const { rental } = store;
   const [showBuyBack, setShowBuyBack] = useState(false);
+  const [timelapseRunning, setTimelapseRunning] = useState(false);
+
+  const stage = rental?.deliveryStage ?? 3;
+
+  // Auto-start timelapse when a brand-new order arrives at stage 0
+  useEffect(() => {
+    if (rental && rental.deliveryStage === 0) {
+      setTimelapseRunning(true);
+    }
+  }, [rental?.orderNumber, rental?.deliveryStage]);
+
+  useEffect(() => {
+    if (!timelapseRunning || !rental) return;
+    if (stage >= 3) {
+      setTimelapseRunning(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      store.setDeliveryStage((stage + 1) as 0 | 1 | 2 | 3);
+    }, 1400);
+    return () => window.clearTimeout(timer);
+  }, [timelapseRunning, stage, rental, store]);
 
   if (!store.hydrated) {
     return (
@@ -120,6 +176,7 @@ function MyCirkularPage() {
           <p className="mt-2 text-muted-foreground">
             Hej {rental.customerName.split(" ")[0]}! Order {rental.orderNumber} · delivered to{" "}
             {rental.deliveryAddress}
+            {rental.paymentMethod ? ` · Paid via ${rental.paymentMethod}` : ""}
           </p>
         </div>
         <span
@@ -129,6 +186,92 @@ function MyCirkularPage() {
           {returned ? "Returned" : s.owned ? "Owned" : "Active rental"}
         </span>
       </div>
+
+      {!returned && (
+        <section
+          aria-label="Order delivery tracker"
+          className="mt-6 border bg-card p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                Order tracking
+              </p>
+              <h2 className="text-lg font-bold">
+                {DELIVERY_STAGES[stage]?.title ?? "Delivered"}
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  store.setDeliveryStage(0);
+                  setTimelapseRunning(true);
+                }}
+              >
+                <Play className="size-3.5" />
+                {stage < 3 && timelapseRunning ? "Playing timelapse…" : "Replay delivery timelapse"}
+              </Button>
+              {stage < 3 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="dark"
+                  onClick={() => {
+                    setTimelapseRunning(false);
+                    store.setDeliveryStage(3);
+                  }}
+                >
+                  Mark delivered
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <Progress
+            value={((stage + 1) / DELIVERY_STAGES.length) * 100}
+            aria-label="Delivery progress"
+            className="mt-4 h-2 bg-secondary"
+          />
+
+          <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DELIVERY_STAGES.map((step, i) => {
+              const done = i < stage || (i === 3 && stage === 3);
+              const current = i === stage && stage < 3;
+              const Icon = step.icon;
+              return (
+                <li
+                  key={step.title}
+                  className={cn(
+                    "border p-4 transition-all duration-300",
+                    current && "border-primary bg-info-soft",
+                    done && !current && "border-success/50 bg-success-soft/50",
+                    !done && !current && "border-border opacity-55",
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={cn(
+                        "flex size-8 items-center justify-center rounded-full text-xs font-bold",
+                        current && "bg-primary text-primary-foreground",
+                        done && !current && "bg-success text-background",
+                        !done && !current && "bg-secondary text-muted-foreground",
+                      )}
+                    >
+                      {done && !current ? <Check className="size-4" /> : <Icon className="size-4" />}
+                    </span>
+                    <span className="text-xs font-bold text-muted-foreground">Step {i + 1}</span>
+                  </div>
+                  <p className="mt-3 text-sm font-bold">{step.title}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{step.detail}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
 
       <div className="mt-6 space-y-4" aria-live="polite">
         {returned && (
