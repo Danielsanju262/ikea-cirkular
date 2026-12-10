@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CreditCard, Landmark, PackageCheck, ShieldCheck, Wallet } from "lucide-react";
+import { CreditCard, Landmark, Loader2, PackageCheck, ShieldCheck, Wallet } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -158,6 +158,7 @@ function CheckoutPage() {
   >({});
   const [deliveryDate, setDeliveryDate] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentType>("card");
   const [payment, setPayment] = useState<PaymentValues>({
     cardHolder: "",
@@ -232,14 +233,17 @@ function CheckoutPage() {
         : paymentMethod === "paypal"
           ? `PayPal (${payment.paypalEmail.trim()})`
           : `SEPA IBAN •••• ${payment.sepaIban.replace(/\s/g, "").slice(-4)}`;
-    store.placeOrder({
-      customerName: `${form.firstName.trim()} ${form.lastName.trim()}`,
-      deliveryAddress: `${form.address.trim()}, ${form.postcode.trim()} ${form.city.trim()}`,
-      deliveryDate,
-      paymentMethod: paymentSummary,
-    });
-    toast.success("Simulated payment confirmed. Welcome to Cirkulär!");
-    void navigate({ to: "/my-cirkular" });
+    setSubmitting(true);
+    window.setTimeout(() => {
+      store.placeOrder({
+        customerName: `${form.firstName.trim()} ${form.lastName.trim()}`,
+        deliveryAddress: `${form.address.trim()}, ${form.postcode.trim()} ${form.city.trim()}`,
+        deliveryDate,
+        paymentMethod: paymentSummary,
+      });
+      toast.success("Payment confirmed! Preparing your IKEA Cirkulär order.");
+      void navigate({ to: "/my-cirkular" });
+    }, 1500);
   };
 
   const agreement = [
@@ -604,8 +608,15 @@ function CheckoutPage() {
         <div>
           <div className="lg:sticky lg:top-4">
             <OrderSummary view={view} builder={builder}>
-              <Button type="submit" variant="dark" size="lg" className="w-full">
-                Confirm simulated payment
+              <Button type="submit" variant="dark" size="lg" className="w-full" disabled={submitting}>
+                {submitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Authorizing payment…
+                  </>
+                ) : (
+                  "Confirm simulated payment"
+                )}
               </Button>
               <p className="mt-2 text-center text-xs text-muted-foreground">
                 {formatEuro(t.payableToday)} today · no real money is charged

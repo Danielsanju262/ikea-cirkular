@@ -46,23 +46,33 @@ const DELIVERY_STAGES = [
     icon: ClipboardCheck,
     title: "Order received",
     detail: "Order confirmed and payment authorized.",
+    liveNote: "Sending order details to your local IKEA Seconde Vie hub…",
   },
   {
     icon: Wrench,
     title: "Quality check & assembly",
     detail: "Cleaned, inspected & pre-assembled at IKEA Seconde Vie.",
+    liveNote: "Technicians are inspecting joints, finishes & pre-assembling your pieces…",
   },
   {
     icon: Truck,
     title: "Out for delivery",
-    detail: "Loaded on the IKEA delivery van to your address.",
+    detail: "On board IKEA Cirkulär Van #14 · Driver: Thomas L.",
+    liveNote: "Your delivery van is on the way — 2 stops away from your address…",
   },
   {
     icon: Home,
     title: "Delivered",
     detail: "Arrived pre-assembled and ready to use!",
+    liveNote: "Delivered to your home. Enjoy your furniture!",
   },
 ] as const;
+
+const timeFmt = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
 
 export const Route = createFileRoute("/my-cirkular")({
   head: () =>
@@ -94,12 +104,14 @@ function MyCirkularPage() {
   const { rental } = store;
   const [showBuyBack, setShowBuyBack] = useState(false);
   const [timelapseRunning, setTimelapseRunning] = useState(false);
+  const [stageTimes, setStageTimes] = useState<Partial<Record<number, string>>>({});
 
   const stage = rental?.deliveryStage ?? 3;
 
-  // Auto-start timelapse when a brand-new order arrives at stage 0
+  // Auto-start live tracking when a brand-new order arrives at stage 0
   useEffect(() => {
     if (rental && rental.deliveryStage === 0) {
+      setStageTimes({ 0: timeFmt.format(new Date()) });
       setTimelapseRunning(true);
     }
   }, [rental?.orderNumber, rental?.deliveryStage]);
@@ -110,9 +122,15 @@ function MyCirkularPage() {
       setTimelapseRunning(false);
       return;
     }
+    const delay = stage === 0 ? 2000 : stage === 1 ? 2600 : 2800;
     const timer = window.setTimeout(() => {
-      store.setDeliveryStage((stage + 1) as 0 | 1 | 2 | 3);
-    }, 1400);
+      const next = (stage + 1) as 0 | 1 | 2 | 3;
+      setStageTimes((prev) => ({ ...prev, [next]: timeFmt.format(new Date()) }));
+      store.setDeliveryStage(next);
+      if (next === 3) {
+        toast.success("Your IKEA Cirkulär order has been delivered!");
+      }
+    }, delay);
     return () => window.clearTimeout(timer);
   }, [timelapseRunning, stage, rental, store]);
 
@@ -192,40 +210,42 @@ function MyCirkularPage() {
           aria-label="Order delivery tracker"
           className="mt-6 border bg-card p-5 sm:p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-primary">
-                Order tracking
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary">
+                {stage < 3 ? (
+                  <>
+                    <span className="relative flex size-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+                      <span className="relative inline-flex size-2 rounded-full bg-primary" />
+                    </span>
+                    Live order tracking
+                  </>
+                ) : (
+                  "Order delivered"
+                )}
               </p>
-              <h2 className="text-lg font-bold">
+              <h2 className="mt-1 text-xl font-bold">
                 {DELIVERY_STAGES[stage]?.title ?? "Delivered"}
               </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {DELIVERY_STAGES[stage]?.liveNote}
+              </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  store.setDeliveryStage(0);
-                  setTimelapseRunning(true);
-                }}
-              >
-                <Play className="size-3.5" />
-                {stage < 3 && timelapseRunning ? "Playing timelapse…" : "Replay delivery timelapse"}
-              </Button>
-              {stage < 3 && (
-                <Button
+            <div className="flex flex-wrap items-center gap-2">
+              {stage === 3 && (
+                <button
                   type="button"
-                  size="sm"
-                  variant="dark"
                   onClick={() => {
-                    setTimelapseRunning(false);
-                    store.setDeliveryStage(3);
+                    setStageTimes({ 0: timeFmt.format(new Date()) });
+                    store.setDeliveryStage(0);
+                    setTimelapseRunning(true);
                   }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-muted-foreground underline underline-offset-4 hover:text-foreground"
                 >
-                  Mark delivered
-                </Button>
+                  <Play className="size-3" />
+                  Replay delivery timeline
+                </button>
               )}
             </div>
           </div>
@@ -241,28 +261,31 @@ function MyCirkularPage() {
               const done = i < stage || (i === 3 && stage === 3);
               const current = i === stage && stage < 3;
               const Icon = step.icon;
+              const stamp = stageTimes[i];
               return (
                 <li
                   key={step.title}
                   className={cn(
-                    "border p-4 transition-all duration-300",
-                    current && "border-primary bg-info-soft",
+                    "border p-4 transition-all duration-500",
+                    current && "border-primary bg-info-soft shadow-xs",
                     done && !current && "border-success/50 bg-success-soft/50",
-                    !done && !current && "border-border opacity-55",
+                    !done && !current && "border-border opacity-50",
                   )}
                 >
                   <div className="flex items-center justify-between">
                     <span
                       className={cn(
                         "flex size-8 items-center justify-center rounded-full text-xs font-bold",
-                        current && "bg-primary text-primary-foreground",
+                        current && "animate-pulse bg-primary text-primary-foreground",
                         done && !current && "bg-success text-background",
                         !done && !current && "bg-secondary text-muted-foreground",
                       )}
                     >
                       {done && !current ? <Check className="size-4" /> : <Icon className="size-4" />}
                     </span>
-                    <span className="text-xs font-bold text-muted-foreground">Step {i + 1}</span>
+                    <span className="text-xs font-bold tabular-nums text-muted-foreground">
+                      {stamp ?? `Step ${i + 1}`}
+                    </span>
                   </div>
                   <p className="mt-3 text-sm font-bold">{step.title}</p>
                   <p className="mt-1 text-xs text-muted-foreground">{step.detail}</p>
