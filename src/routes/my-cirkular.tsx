@@ -122,7 +122,7 @@ function MyCirkularPage() {
       setTimelapseRunning(false);
       return;
     }
-    const delay = stage === 0 ? 2000 : stage === 1 ? 2600 : 2800;
+    const delay = stage === 0 ? 45_000 : stage === 1 ? 65_000 : 70_000;
     const timer = window.setTimeout(() => {
       const next = (stage + 1) as 0 | 1 | 2 | 3;
       setStageTimes((prev) => ({ ...prev, [next]: timeFmt.format(new Date()) }));
@@ -403,7 +403,7 @@ function MyCirkularPage() {
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Move the rental forward one month at a time and watch the rent, commitment and
-            ownership progress change. Simulated date:{" "}
+            ownership progress change. Current date:{" "}
             <strong className="text-foreground" data-testid="sim-date">
               {dateFormat.format(today)}
             </strong>{" "}
@@ -599,7 +599,7 @@ function MyCirkularPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>Reset the demo rental?</AlertDialogTitle>
               <AlertDialogDescription>
-                This clears the simulated order and its progress so you can start again.
+                This clears the demo order and its progress so you can start again.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

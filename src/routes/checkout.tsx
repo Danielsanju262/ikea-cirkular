@@ -19,7 +19,7 @@ export const Route = createFileRoute("/checkout")({
   head: () =>
     pageHead(
       "Checkout",
-      "Enter delivery details, review the rental agreement and confirm your simulated IKEA Cirkulär order.",
+      "Enter delivery details, review the rental agreement and confirm your IKEA Cirkulär order.",
     ),
   component: CheckoutPage,
 });
@@ -221,7 +221,7 @@ function CheckoutPage() {
       ...validatePayment(paymentMethod, payment),
     };
     if (!deliveryDate) found.date = "Choose a delivery date.";
-    if (!accepted) found.agreement = "Accept the simulated rental agreement to continue.";
+    if (!accepted) found.agreement = "Accept the rental agreement to continue.";
     setErrors(found);
     if (Object.keys(found).length > 0) {
       toast.error("Please check the highlighted fields.");
@@ -355,7 +355,7 @@ function CheckoutPage() {
                 checked={accepted}
                 onChange={(e) => setAccepted(e.target.checked)}
               />
-              <span>I have read and accept the simulated IKEA Cirkulär rental agreement.</span>
+              <span>I have read and accept the IKEA Cirkulär rental agreement.</span>
             </label>
             {errors.agreement && (
               <p className="mt-2 text-sm text-destructive">{errors.agreement}</p>
@@ -401,8 +401,8 @@ function CheckoutPage() {
             <div className="mt-4 flex items-start gap-3 bg-info-soft p-4 text-sm">
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
               <p>
-                <strong>Simulated IKEA checkout.</strong> Choose any payment option and enter fake
-                details matching the format—nothing is verified or charged.
+                <strong>IKEA Cirkulär checkout.</strong> Choose any payment option and enter details
+                matching the format—nothing is verified or charged.
               </p>
             </div>
 
@@ -615,7 +615,7 @@ function CheckoutPage() {
                     Authorizing payment…
                   </>
                 ) : (
-                  "Confirm simulated payment"
+                  "Confirm payment"
                 )}
               </Button>
               <Button asChild variant="outline" className="mt-2 w-full">
