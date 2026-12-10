@@ -3,14 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Lifecycle } from "@/components/cirkular/Lifecycle";
 import { PageShell } from "@/components/cirkular/shared";
 import { Button } from "@/components/ui/button";
-import {
-  COMMITMENT_OPTIONS,
-  OWNERSHIP_INSTALMENTS,
-  TIER_LABELS,
-  TIER_ORDER,
-  TIER_PRICING,
-} from "@/data/pricing-config";
-import { calculateItemRent, formatEuro } from "@/lib/pricing";
+import { COMMITMENT_OPTIONS, OWNERSHIP_INSTALMENTS } from "@/data/pricing-config";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/how-it-works")({
@@ -31,7 +24,6 @@ const STEPS = [
 ];
 
 function HowItWorks() {
-  const example = calculateItemRent(32.99, "basic", 4, 6);
   return (
     <PageShell>
       <h1 className="text-4xl font-bold">How IKEA Cirkulär works</h1>
@@ -54,90 +46,6 @@ function HowItWorks() {
         <h2 className="text-2xl font-bold">The circular lifecycle</h2>
         <div className="mt-6">
           <Lifecycle />
-        </div>
-      </section>
-
-      <section className="mt-14 grid gap-10 lg:grid-cols-2">
-        <div>
-          <h2 className="text-2xl font-bold">How your rent is calculated</h2>
-          <p className="mt-3 text-muted-foreground">
-            Every item's monthly rent has four parts. Only the furniture value counts towards
-            ownership.
-          </p>
-          <ul className="mt-6 space-y-4 text-sm">
-            <li>
-              <strong>Furniture value.</strong> The second-hand value divided by{" "}
-              {OWNERSHIP_INSTALMENTS} months. The value already reflects the item's condition.
-            </li>
-            <li>
-              <strong>Service margin.</strong> A percentage of the monthly furniture value.
-            </li>
-            <li>
-              <strong>Delivery and handling.</strong> One cost per package, shared between its
-              items and spread over your minimum commitment. It ends when the commitment does.
-            </li>
-            <li>
-              <strong>Maintenance.</strong> A small monthly cost per package, shared between its
-              items.
-            </li>
-          </ul>
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-96 text-left text-sm">
-              <thead>
-                <tr className="border-b-2 border-foreground">
-                  <th className="py-2 pr-4">Package size</th>
-                  <th className="py-2 pr-4">Delivery and handling</th>
-                  <th className="py-2 pr-4">Maintenance</th>
-                  <th className="py-2">Margin</th>
-                </tr>
-              </thead>
-              <tbody>
-                {TIER_ORDER.map((tier) => (
-                  <tr key={tier} className="border-b">
-                    <td className="py-2 pr-4 font-bold">{TIER_LABELS[tier]}</td>
-                    <td className="py-2 pr-4">{formatEuro(TIER_PRICING[tier].deliveryCost)} per package</td>
-                    <td className="py-2 pr-4">
-                      {formatEuro(TIER_PRICING[tier].monthlyMaintenanceCost)} per month
-                    </td>
-                    <td className="py-2">{Math.round(TIER_PRICING[tier].markupRate * 100)}%</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div className="border p-6">
-          <h3 className="text-lg font-bold">Worked example</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            STEFAN chair, second-hand value {formatEuro(32.99)}, IKEA Elev Basic (4 items),
-            6-month commitment.
-          </p>
-          <dl className="mt-4 divide-y text-sm tabular-nums">
-            {[
-              ["Furniture value (32.99 ÷ 24)", example.monthlyFurnitureValue],
-              ["Service margin (10%)", example.profitMarkup],
-              ["Delivery and handling (60 ÷ 4 ÷ 6)", example.deliveryShare],
-              ["Maintenance (2 ÷ 4)", example.maintenanceShare],
-            ].map(([label, value]) => (
-              <div key={label as string} className="flex justify-between gap-4 py-2">
-                <dt>{label}</dt>
-                <dd>€{(value as number).toFixed(4)}</dd>
-              </div>
-            ))}
-            <div className="flex justify-between gap-4 py-3 font-bold">
-              <dt>Monthly rent for the first 6 months</dt>
-              <dd>{formatEuro(example.initialMonthlyRent)}</dd>
-            </div>
-            <div className="flex justify-between gap-4 py-3 font-bold text-success">
-              <dt>Monthly rent after 6 months</dt>
-              <dd>{formatEuro(example.loyaltyMonthlyRent)}</dd>
-            </div>
-            <div className="flex justify-between gap-4 py-3">
-              <dt>Instalments left until you own it</dt>
-              <dd>{OWNERSHIP_INSTALMENTS - 6} months</dd>
-            </div>
-          </dl>
         </div>
       </section>
 
