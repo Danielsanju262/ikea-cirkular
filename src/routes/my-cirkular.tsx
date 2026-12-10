@@ -253,12 +253,42 @@ function MyCirkularPage() {
               </p>
             </div>
             {stage < 3 && (
-              <div className="border bg-secondary px-4 py-2 text-right">
-                <p className="text-xs text-muted-foreground">Estimated delivery in ~4.5 mins</p>
-                <p className="text-lg font-bold tabular-nums">
-                  {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
-                  {String(secondsLeft % 60).padStart(2, "0")}
-                </p>
+              <div className="flex items-center gap-3.5 border bg-secondary/60 px-4 py-2.5">
+                <div className="relative flex size-14 shrink-0 items-center justify-center">
+                  <svg className="size-14 -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
+                    <circle
+                      cx="28"
+                      cy="28"
+                      r="23"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      className="text-border"
+                    />
+                    <circle
+                      cx="28"
+                      cy="28"
+                      r="23"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 23}
+                      strokeDashoffset={2 * Math.PI * 23 * (1 - secondsLeft / 270)}
+                      className="text-primary transition-all duration-1000 ease-linear"
+                    />
+                  </svg>
+                  <span className="absolute text-xs font-bold tabular-nums">
+                    {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
+                    {String(secondsLeft % 60).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="text-left">
+                  <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                    Live countdown
+                  </p>
+                  <p className="text-xs text-muted-foreground">Estimated delivery ~4.5 mins</p>
+                </div>
               </div>
             )}
           </div>
