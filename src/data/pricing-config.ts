@@ -39,4 +39,4 @@ export const COMMITMENT_OPTIONS: { months: CommitmentMonths; label: string }[] =
 ];
 
 /** Discount on new accessories bought together with a rental package. */
-export const ADDON_DISCOUNT_RATE = 0.05;
+export const ADDON_DISCOUNT_RATE = 0.1;

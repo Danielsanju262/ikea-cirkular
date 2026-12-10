@@ -46,7 +46,7 @@ export function OrderSummary({
         />
         <SummaryRow
           label="One-time add-on purchases"
-          hint={view.addOnLines.length === 0 ? "None selected" : "New accessories, 5% off"}
+          hint={view.addOnLines.length === 0 ? "None selected" : "New accessories, 10% off"}
           value={formatEuro(t.addOnsTotal)}
         />
         <SummaryRow label="Total payable today" value={formatEuro(t.payableToday)} strong />

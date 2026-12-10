@@ -15,7 +15,7 @@ export const Route = createFileRoute("/add-ons")({
   head: () =>
     pageHead(
       "Optional add-ons",
-      "Add new IKEA accessories such as pillows, bedding and mugs to your Cirkulär rental at 5% off. One-time purchases, entirely optional.",
+      "Add new IKEA accessories such as pillows, bedding and mugs to your Cirkulär rental at 10% off. One-time purchases, entirely optional.",
     ),
   component: AddOnsPage,
 });

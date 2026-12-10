@@ -341,7 +341,7 @@ function MyCirkularPage() {
         <section className="mt-10">
           <h2 className="text-2xl font-bold">One-time add-ons purchased</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Bought at checkout with your 5% Cirkulär discount. These are yours from day one.
+            Bought at checkout with your 10% Cirkulär discount. These are yours from day one.
           </p>
           <ul className="mt-4 divide-y border-y">
             {rental.addOns.map((addOn) => (
