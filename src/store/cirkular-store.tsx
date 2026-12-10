@@ -21,6 +21,7 @@ import {
 import { advanceOneMonth, type Rental } from "@/lib/rental";
 import { builderTotals } from "@/lib/builder";
 import { addOnLines } from "@/lib/order";
+import type { ProductReview } from "@/data/reviews";
 
 export interface BuilderState {
   packageId: string | null;
@@ -38,6 +39,8 @@ interface StoreState {
   rental: Rental | null;
   favourites: string[];
   location: string;
+  reviews: ProductReview[];
+  helpfulIds: string[];
 }
 
 const EMPTY_BUILDER: BuilderState = {
@@ -54,6 +57,8 @@ const DEFAULT_STATE: StoreState = {
   rental: null,
   favourites: [],
   location: "Paris",
+  reviews: [],
+  helpfulIds: [],
 };
 
 const STORAGE_KEY = "ikea-cirkular-v1";
@@ -82,6 +87,8 @@ interface StoreApi extends StoreState {
   clearRental: () => void;
   toggleFavourite: (productId: string) => void;
   setLocation: (location: string) => void;
+  addReview: (review: Omit<ProductReview, "id" | "createdAt" | "helpfulCount">) => void;
+  toggleHelpful: (reviewId: string) => void;
 }
 
 const StoreContext = createContext<StoreApi | null>(null);
@@ -293,6 +300,26 @@ export function CirkularStoreProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const addReview = useCallback<StoreApi["addReview"]>((input) => {
+    const review: ProductReview = {
+      ...input,
+      id: `user-${newUid()}`,
+      createdAt: new Date().toISOString().slice(0, 10),
+      helpfulCount: 0,
+    };
+    setState((s) => ({ ...s, reviews: [review, ...(s.reviews ?? [])] }));
+  }, []);
+
+  const toggleHelpful = useCallback<StoreApi["toggleHelpful"]>((reviewId) => {
+    setState((s) => {
+      const current = s.helpfulIds ?? [];
+      const helpfulIds = current.includes(reviewId)
+        ? current.filter((id) => id !== reviewId)
+        : [...current, reviewId];
+      return { ...s, helpfulIds };
+    });
+  }, []);
+
   const api = useMemo<StoreApi>(
     () => ({
       ...state,
@@ -312,6 +339,8 @@ export function CirkularStoreProvider({ children }: { children: ReactNode }) {
       clearRental,
       toggleFavourite,
       setLocation,
+      addReview,
+      toggleHelpful,
     }),
     [
       state,
@@ -331,6 +360,8 @@ export function CirkularStoreProvider({ children }: { children: ReactNode }) {
       clearRental,
       toggleFavourite,
       setLocation,
+      addReview,
+      toggleHelpful,
     ],
   );
 

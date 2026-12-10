@@ -3,9 +3,12 @@ import { BadgeCheck, KeyRound, Wallet } from "lucide-react";
 
 import { Lifecycle } from "@/components/cirkular/Lifecycle";
 import { PackageCard } from "@/components/cirkular/PackageCard";
+import { StarRating } from "@/components/cirkular/StarRating";
 import { Photo } from "@/components/cirkular/shared";
 import { Button } from "@/components/ui/button";
 import { PACKAGES } from "@/data/packages";
+import { getGlobalReviewStats } from "@/data/reviews";
+import { useCirkular } from "@/store/cirkular-store";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
@@ -49,7 +52,34 @@ const BENEFITS = [
   },
 ];
 
+const FEATURED_QUOTES = [
+  {
+    name: "Camille · Paris",
+    item: "IKEA Elev · Student Essentials",
+    rating: 5,
+    title: "Arrived pre-assembled and spotless",
+    text: "Moving into a studio with zero upfront furniture bills made everything so easy. Every piece looked like new.",
+  },
+  {
+    name: "Lucas · Lyon",
+    item: "IKEA Hemmakontor · Home Office",
+    rating: 5,
+    title: "Solid desk and chair for remote work",
+    text: "Quality-checked, sturdy, and delivered right on time. Great way to furnish without buying everything brand new.",
+  },
+  {
+    name: "Léa · Bordeaux",
+    item: "IKEA Vardagsrum · Living Room",
+    rating: 5,
+    title: "Circular furniture that feels like home",
+    text: "Love knowing the sofa and tables already had a first life and will keep going round.",
+  },
+];
+
 function Index() {
+  const { reviews } = useCirkular();
+  const stats = getGlobalReviewStats(reviews);
+
   return (
     <main>
       <section className="bg-primary text-primary-foreground">
@@ -130,6 +160,50 @@ function Index() {
           {PACKAGES.slice(0, 4).map((pkg) => (
             <PackageCard key={pkg.id} pkg={pkg} />
           ))}
+        </div>
+      </section>
+
+      <section className="bg-secondary">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <h2 className="text-3xl font-bold">Rated by Cirkulär renters</h2>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <span className="text-2xl font-bold tabular-nums">{stats.average.toFixed(1)}</span>
+                <StarRating rating={stats.average} size="lg" />
+                <span className="text-sm text-muted-foreground">
+                  {stats.totalCount.toLocaleString("en-IE")} verified reviews ·{" "}
+                  <strong className="text-foreground">{stats.recommendPercent}%</strong> recommend
+                </span>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-xs sm:grid-cols-4">
+              {[
+                ["Value for money", stats.subAverages.value],
+                ["Quality", stats.subAverages.quality],
+                ["Appearance", stats.subAverages.appearance],
+                ["Condition", stats.subAverages.condition],
+              ].map(([label, score]) => (
+                <div key={label as string}>
+                  <span className="text-muted-foreground">{label}</span>
+                  <p className="font-bold tabular-nums">{(score as number).toFixed(1)} / 5</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+            {FEATURED_QUOTES.map((q) => (
+              <li key={q.name} className="bg-background p-6">
+                <StarRating rating={q.rating} size="sm" />
+                <h3 className="mt-3 font-bold">{q.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{q.text}</p>
+                <p className="mt-4 text-xs font-bold">
+                  {q.name} <span className="font-normal text-muted-foreground">· {q.item}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </main>

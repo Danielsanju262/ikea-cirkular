@@ -1,9 +1,13 @@
 import { Check, Heart } from "lucide-react";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import type { Product } from "@/data/inventory";
+import { getReviewsForProduct, summarizeReviews } from "@/data/reviews";
 import { formatEuro } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { useCirkular } from "@/store/cirkular-store";
+import { ReviewsDialog } from "./ReviewsDialog";
+import { StarRating } from "./StarRating";
 import { ConditionBadge, MonthlyPrice, Photo } from "./shared";
 
 interface Props {
@@ -28,6 +32,11 @@ export function ProductCard({
   actions,
   explainer,
 }: Props) {
+  const { reviews } = useCirkular();
+  const summary = useMemo(
+    () => summarizeReviews(getReviewsForProduct(product.id, reviews)),
+    [product.id, reviews],
+  );
   const soldOut = product.availableQuantity === 0;
   return (
     <article
@@ -63,7 +72,21 @@ export function ProductCard({
       <div className="flex flex-1 flex-col p-4">
         <ConditionBadge condition={product.condition} />
         <h3 className="mt-2 font-bold leading-snug">{product.name}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">{product.description}</p>
+        <ReviewsDialog
+          productId={product.id}
+          productName={product.name}
+          condition={product.condition}
+        >
+          <button
+            type="button"
+            className="mt-1 inline-flex cursor-pointer items-center gap-1.5 self-start text-xs hover:underline"
+          >
+            <StarRating rating={summary.average} size="sm" />
+            <span className="font-bold tabular-nums">{summary.average.toFixed(1)}</span>
+            <span className="text-muted-foreground tabular-nums">({summary.totalCount})</span>
+          </button>
+        </ReviewsDialog>
+        <p className="mt-1.5 text-sm text-muted-foreground">{product.description}</p>
         <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs">
           <dt className="text-muted-foreground">Colour</dt>
           <dd>{product.colour}</dd>

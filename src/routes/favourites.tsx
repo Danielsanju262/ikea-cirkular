@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { ReviewsDialog } from "@/components/cirkular/ReviewsDialog";
+import { StarRating } from "@/components/cirkular/StarRating";
 import {
   ConditionBadge,
   EmptyState,
@@ -9,6 +11,7 @@ import {
 } from "@/components/cirkular/shared";
 import { getProduct } from "@/data/inventory";
 import { categoryLabel, getPackage } from "@/data/packages";
+import { getReviewsForProduct, summarizeReviews } from "@/data/reviews";
 import { pageHead } from "@/lib/head";
 import { formatEuro } from "@/lib/pricing";
 import { useCirkular } from "@/store/cirkular-store";
@@ -46,15 +49,27 @@ function FavouritesPage() {
     <PageShell>
       <h1 className="text-3xl font-bold">Favourites</h1>
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {products.map((p) => (
-          <li key={p.id} className="flex flex-col">
-            <Photo image={p.image} alt={p.name} className="aspect-square w-full bg-secondary" />
-            <div className="pt-3">
-              <ConditionBadge condition={p.condition} />
-              <h2 className="mt-2 font-bold">{p.name}</h2>
-              <p className="text-sm text-muted-foreground">
-                {categoryLabel(p.category)} · {formatEuro(p.secondHandValue)} second-hand value
-              </p>
+        {products.map((p) => {
+          const summary = summarizeReviews(getReviewsForProduct(p.id, store.reviews));
+          return (
+            <li key={p.id} className="flex flex-col">
+              <Photo image={p.image} alt={p.name} className="aspect-square w-full bg-secondary" />
+              <div className="pt-3">
+                <ConditionBadge condition={p.condition} />
+                <h2 className="mt-2 font-bold">{p.name}</h2>
+                <ReviewsDialog productId={p.id} productName={p.name} condition={p.condition}>
+                  <button
+                    type="button"
+                    className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs hover:underline"
+                  >
+                    <StarRating rating={summary.average} size="sm" />
+                    <span className="font-bold tabular-nums">{summary.average.toFixed(1)}</span>
+                    <span className="text-muted-foreground tabular-nums">({summary.totalCount})</span>
+                  </button>
+                </ReviewsDialog>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {categoryLabel(p.category)} · {formatEuro(p.secondHandValue)} second-hand value
+                </p>
               <p className="mt-2 text-sm">
                 Available in:{" "}
                 {p.compatiblePackages.map((id, i) => {
@@ -83,7 +98,8 @@ function FavouritesPage() {
               </button>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </PageShell>
   );

@@ -3,6 +3,7 @@ import { CalendarClock, PartyPopper, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ReviewsDialog } from "@/components/cirkular/ReviewsDialog";
 import {
   ConditionBadge,
   EmptyState,
@@ -329,6 +330,18 @@ function MyCirkularPage() {
                       aria-label={`Ownership progress for ${item.name}`}
                       className="mt-2 h-2.5 bg-secondary"
                     />
+                  </div>
+                  <div className="mt-3">
+                    <ReviewsDialog
+                      productId={item.productId}
+                      productName={item.name}
+                      condition={item.condition}
+                      defaultOpenWrite
+                    >
+                      <Button type="button" variant="outline" size="sm">
+                        Write a review
+                      </Button>
+                    </ReviewsDialog>
                   </div>
                 </div>
               </li>
