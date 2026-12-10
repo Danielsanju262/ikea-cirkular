@@ -618,6 +618,9 @@ function CheckoutPage() {
                   "Confirm simulated payment"
                 )}
               </Button>
+              <Button asChild variant="outline" className="mt-2 w-full">
+                <Link to="/cart">← Back to cart</Link>
+              </Button>
               <p className="mt-2 text-center text-xs text-muted-foreground">
                 {formatEuro(t.payableToday)} today · no real money is charged
               </p>

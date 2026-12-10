@@ -215,6 +215,9 @@ function PackagePage() {
       </section>
 
       <div className="mt-10 flex flex-wrap items-center gap-4 border-t pt-6">
+        <Button asChild variant="outline" size="lg">
+          <Link to="/packages">← Back to packages</Link>
+        </Button>
         <Button variant="dark" size="lg" onClick={start}>
           Choose your furniture
         </Button>

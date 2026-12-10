@@ -149,9 +149,14 @@ function AddOnsPage() {
           <strong data-testid="addons-total">{formatEuro(view.totals.addOnsTotal)}</strong>{" "}
           <span className="text-muted-foreground">(paid once at checkout)</span>
         </p>
-        <Button asChild variant="dark" size="lg">
-          <Link to="/cart">Continue to cart</Link>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="outline" size="lg">
+            <Link to="/build">← Back to furniture</Link>
+          </Button>
+          <Button asChild variant="dark" size="lg">
+            <Link to="/cart">Continue to cart</Link>
+          </Button>
+        </div>
       </div>
     </PageShell>
   );
