@@ -106,7 +106,7 @@ function SearchBox() {
 }
 
 const iconLink =
-  "relative flex size-10 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out hover:scale-105 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+  "relative flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 export function SiteHeader() {
   const { builder, favourites, location, setLocation, rental } = useCirkular();

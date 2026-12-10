@@ -311,10 +311,10 @@ function BuildPage() {
                   aria-selected={isActive}
                   onClick={() => pickCategory(slot.category)}
                   className={cn(
-                    "shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-all duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                    "shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
                       ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-secondary hover:border-foreground",
+                      : "border-border bg-secondary hover:border-foreground hover:bg-accent",
                   )}
                 >
                   {categoryLabel(slot.category, slot.quantity)}{" "}

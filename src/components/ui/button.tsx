@@ -5,21 +5,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold cursor-pointer transition-all duration-200 ease-out active:translate-y-0 active:shadow-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-bold cursor-pointer transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground hover:bg-primary-hover hover:-translate-y-0.5 hover:shadow-md",
-        dark: "bg-foreground text-background hover:bg-foreground/90 hover:-translate-y-0.5 hover:shadow-md",
-        yellow:
-          "bg-brand-yellow text-brand-yellow-foreground hover:bg-brand-yellow/90 hover:-translate-y-0.5 hover:shadow-md",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:-translate-y-0.5 hover:shadow-md",
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        dark: "bg-foreground text-background hover:bg-foreground/85",
+        yellow: "bg-brand-yellow text-brand-yellow-foreground hover:bg-brand-yellow/85",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-foreground bg-background hover:bg-foreground hover:text-background hover:-translate-y-0.5 hover:shadow-sm",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-accent hover:-translate-y-0.5 hover:shadow-sm",
+          "border border-foreground bg-background hover:bg-accent hover:text-accent-foreground",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

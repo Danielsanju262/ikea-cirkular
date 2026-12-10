@@ -19,7 +19,7 @@ export function PackageCard({ pkg }: { pkg: PackageDefinition }) {
           alt=""
           width={1200}
           height={900}
-          className="aspect-4/3 w-full transition-transform duration-300 group-hover:scale-[1.03]"
+          className="aspect-4/3 w-full transition-opacity duration-150 group-hover:opacity-90"
         />
       </Link>
       <div className="flex flex-1 flex-col pt-4">

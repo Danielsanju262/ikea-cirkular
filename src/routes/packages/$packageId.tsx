@@ -125,8 +125,8 @@ function PackagePage() {
                 aria-checked={selected}
                 onClick={() => setTierChoice(t)}
                 className={cn(
-                  "flex flex-col border-2 p-5 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                  selected ? "border-primary bg-info-soft" : "border-border hover:border-foreground",
+                  "flex flex-col border-2 p-5 text-left transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  selected ? "border-primary bg-info-soft" : "border-border hover:border-foreground hover:bg-secondary/50",
                 )}
               >
                 <span className="flex w-full items-start justify-between gap-3">
@@ -192,8 +192,8 @@ function PackagePage() {
                 aria-checked={selected}
                 onClick={() => setCommitmentChoice(option.months)}
                 className={cn(
-                  "border-2 p-5 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                  selected ? "border-primary bg-info-soft" : "border-border hover:border-foreground",
+                  "border-2 p-5 text-left transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  selected ? "border-primary bg-info-soft" : "border-border hover:border-foreground hover:bg-secondary/50",
                 )}
               >
                 <span className="block text-2xl font-bold">{option.months} months</span>

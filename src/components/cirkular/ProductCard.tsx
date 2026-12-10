@@ -57,7 +57,7 @@ export function ProductCard({
           onClick={onToggleFavourite}
           aria-pressed={isFavourite}
           aria-label={`${isFavourite ? "Remove" : "Save"} ${product.name} ${isFavourite ? "from" : "to"} favourites`}
-          className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-background/90 transition-transform duration-150 ease-out hover:scale-110 hover:bg-background active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-background/90 transition-colors duration-150 hover:bg-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Heart className={cn("size-5", isFavourite && "fill-foreground")} />
         </button>

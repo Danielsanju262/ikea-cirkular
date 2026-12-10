@@ -74,7 +74,7 @@ export function StarInput({ value, onChange, label }: StarInputProps) {
             aria-checked={value === star}
             aria-label={`${star} star${star === 1 ? "" : "s"}`}
             onClick={() => onChange(star)}
-            className="cursor-pointer rounded-sm p-0.5 transition-transform hover:scale-110 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            className="cursor-pointer rounded-sm p-0.5 transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Star
               className={cn(
