@@ -372,18 +372,6 @@ function CheckoutPage() {
                 </div>
               ))}
             </dl>
-            <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
-              <input
-                type="checkbox"
-                className="mt-0.5 size-5 accent-primary"
-                checked={accepted}
-                onChange={(e) => setAccepted(e.target.checked)}
-              />
-              <span>I have read and accept the IKEA Cirkulär rental agreement.</span>
-            </label>
-            {errors.agreement && (
-              <p className="mt-2 text-sm text-destructive">{errors.agreement}</p>
-            )}
           </section>
 
           <section aria-labelledby="payment-heading">
@@ -627,6 +615,21 @@ function CheckoutPage() {
               </div>
             </div>
           </section>
+
+          <div className="border-t pt-6">
+            <label className="flex cursor-pointer items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-5 accent-primary"
+                checked={accepted}
+                onChange={(e) => setAccepted(e.target.checked)}
+              />
+              <span>I have read and accept the IKEA Cirkulär rental agreement.</span>
+            </label>
+            {errors.agreement && (
+              <p className="mt-2 text-sm text-destructive">{errors.agreement}</p>
+            )}
+          </div>
         </div>
 
         <div>
