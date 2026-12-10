@@ -101,7 +101,16 @@ function BuildPage() {
         <EmptyState
           title="Start by choosing a package"
           text="Pick a package, a size and a minimum commitment, then choose your furniture here."
-        />
+        >
+          <Button asChild variant="dark" size="lg">
+            <Link to="/packages">Browse packages</Link>
+          </Button>
+          {store.rental && (
+            <Button asChild variant="outline" size="lg">
+              <Link to="/my-cirkular">View My Cirkulär</Link>
+            </Button>
+          )}
+        </EmptyState>
       </PageShell>
     );
   }
@@ -131,9 +140,20 @@ function BuildPage() {
   const filtersActive =
     conditions.length > 0 || colour !== "all" || maxPrice !== null || inStockOnly;
 
+  const scrollToTabs = () => {
+    window.setTimeout(() => {
+      tablistRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
+
   const pickCategory = (category: CategoryId) => {
     store.startReplacing(null);
     setPickedCategory(category);
+  };
+
+  const replaceFromPanel = (uid: string) => {
+    store.startReplacing(uid);
+    scrollToTabs();
   };
 
   const changeTier = (tier: TierId) => {
@@ -493,8 +513,11 @@ function BuildPage() {
               view={view}
               builder={builder}
               activeCategory={activeCategory}
-              onPickCategory={pickCategory}
-              onReplace={(uid) => store.startReplacing(uid)}
+              onPickCategory={(c) => {
+                pickCategory(c);
+                scrollToTabs();
+              }}
+              onReplace={replaceFromPanel}
               onRemove={store.removeSelection}
             >
               {continueButton}
@@ -550,10 +573,11 @@ function BuildPage() {
                 onPickCategory={(c) => {
                   pickCategory(c);
                   setMobilePanelOpen(false);
+                  scrollToTabs();
                 }}
                 onReplace={(uid) => {
-                  store.startReplacing(uid);
                   setMobilePanelOpen(false);
+                  replaceFromPanel(uid);
                 }}
                 onRemove={store.removeSelection}
               >

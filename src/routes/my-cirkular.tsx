@@ -158,7 +158,16 @@ function MyCirkularPage() {
         <EmptyState
           title="My Cirkulär"
           text="You don't have an active rental yet. Build a package and check out to follow it here."
-        />
+        >
+          {store.builder.packageId && (
+            <Button asChild variant="dark" size="lg">
+              <Link to="/build">Continue your package →</Link>
+            </Button>
+          )}
+          <Button asChild variant={store.builder.packageId ? "outline" : "dark"} size="lg">
+            <Link to="/packages">Browse packages</Link>
+          </Button>
+        </EmptyState>
       </PageShell>
     );
   }
@@ -308,6 +317,14 @@ function MyCirkularPage() {
               Thank you for renting with Cirkulär. Your {formatEuro(rental.deposit)} security
               deposit is refunded, and the furniture will be refurbished for its next home.
             </p>
+            <Button
+              asChild
+              variant="dark"
+              className="mt-4"
+              onClick={() => store.clearRental()}
+            >
+              <Link to="/packages">Build another package</Link>
+            </Button>
           </div>
         )}
         {!returned && s.owned && (
@@ -321,9 +338,14 @@ function MyCirkularPage() {
               payments have stopped and your {formatEuro(rental.deposit)} security deposit is
               refunded.
             </p>
-            <Button variant="outline" className="mt-4" onClick={() => setShowBuyBack((v) => !v)}>
-              Explore IKEA's future buy-back service
-            </Button>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Button variant="outline" onClick={() => setShowBuyBack((v) => !v)}>
+                Explore IKEA's future buy-back service
+              </Button>
+              <Button asChild variant="dark">
+                <Link to="/packages">Build another package</Link>
+              </Button>
+            </div>
             {showBuyBack && (
               <p className="mt-3 max-w-2xl bg-background p-4 text-sm">
                 <strong>Coming soon: Cirkulär buy-back.</strong> When you no longer need a piece,
@@ -403,7 +425,7 @@ function MyCirkularPage() {
           <p className="text-xs font-bold uppercase tracking-wide text-primary">Demo feature</p>
           <h2 className="flex items-center gap-2 text-xl font-bold">
             <CalendarClock className="size-5" />
-            Simulate passage of time
+            Preview monthly progress
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Move the rental forward one month at a time and watch the rent, commitment and

@@ -60,7 +60,21 @@ function CartPage() {
         <EmptyState
           title="Your shopping cart is empty"
           text="Choose a package and pick your furniture to see it here."
-        />
+        >
+          {builder.packageId && (
+            <Button asChild variant="dark" size="lg">
+              <Link to="/build">Continue your package →</Link>
+            </Button>
+          )}
+          <Button asChild variant={builder.packageId ? "outline" : "dark"} size="lg">
+            <Link to="/packages">Browse packages</Link>
+          </Button>
+          {store.rental && (
+            <Button asChild variant="outline" size="lg">
+              <Link to="/my-cirkular">View My Cirkulär</Link>
+            </Button>
+          )}
+        </EmptyState>
       </PageShell>
     );
   }

@@ -77,7 +77,7 @@ const FEATURED_QUOTES = [
 ];
 
 function Index() {
-  const { reviews } = useCirkular();
+  const { reviews, builder, rental } = useCirkular();
   const stats = getGlobalReviewStats(reviews);
 
   return (
@@ -96,9 +96,24 @@ function Index() {
               flexible commitments and make it yours over time.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild variant="yellow" size="lg">
-                <Link to="/packages">Build your package</Link>
-              </Button>
+              {builder.packageId ? (
+                <Button asChild variant="yellow" size="lg">
+                  <Link to="/build">Resume your package →</Link>
+                </Button>
+              ) : (
+                <Button asChild variant="yellow" size="lg">
+                  <Link to="/packages">Build your package</Link>
+                </Button>
+              )}
+              {rental && (
+                <Button
+                  asChild
+                  size="lg"
+                  className="border border-primary-foreground bg-transparent hover:bg-primary-hover"
+                >
+                  <Link to="/my-cirkular">Track your rental</Link>
+                </Button>
+              )}
               <Button
                 asChild
                 size="lg"
@@ -204,6 +219,23 @@ function Index() {
               </li>
             ))}
           </ul>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8">
+            <div>
+              <h3 className="text-xl font-bold">Ready to furnish your home?</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Pick a room package, choose your second-hand pieces, and rent monthly.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild variant="dark" size="lg">
+                <Link to="/packages">Build your package</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link to="/how-it-works">How it works</Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
