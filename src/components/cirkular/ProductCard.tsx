@@ -104,7 +104,7 @@ export function ProductCard({
           </dd>
         </dl>
 
-        <div className="mt-4 flex-1">
+        <div className="mt-auto pt-4">
           <MonthlyPrice amount={rent.initial} />
           {explainer && <div className="mt-1">{explainer}</div>}
         </div>
